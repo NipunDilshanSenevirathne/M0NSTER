@@ -1,0 +1,2 @@
+# M0NSTER
+M0NSTER turns Claude Code into a disciplined bug bounty and penetration testing team. Twenty-three specialist agents map, hunt, validate and write up, while a cage that lives **outside the model** decides what they may touch and whether what they found is true. Every request leaves through one gate, every response is stored byte for byte and sealed in an HMAC chain, and every verdict is computed by code from those recordings. A finding cannot move forward on prose, and nothing is ever submitted without you.
