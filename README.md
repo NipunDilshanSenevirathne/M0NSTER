@@ -291,7 +291,7 @@ The model list in Model Studio includes the aliases (`default`, `best`, `opus`, 
 ### Linux, macOS, WSL2
 
 ```bash
-git clone <your M0NSTER repository URL> M0NSTER
+git clone https://github.com/NipunDilshanSenevirathne/M0NSTER M0NSTER
 cd M0NSTER
 ./install.sh            # links m0n into ~/.local/bin, installs the plugin, runs m0n doctor
 ./install.sh --extras   # optional: cryptography, playwright and cvss for the extra experiments
@@ -315,7 +315,7 @@ Prefer not to install the plugin? `m0n claude` starts Claude Code with `--plugin
 WSL2 is strongly recommended: it gives you the full cage. For native Windows:
 
 ```powershell
-git clone <your M0NSTER repository URL> M0NSTER
+git clone https://github.com/NipunDilshanSenevirathne/M0NSTER M0NSTER
 # add M0NSTER\bin to your PATH (bin\m0n.cmd runs "py -3 -m m0nster")
 claude plugin marketplace add C:\path\to\M0NSTER
 claude plugin install m0nster@m0nster
