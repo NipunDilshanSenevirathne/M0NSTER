@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "m0nster"
+version = "1.0.0"
+description = "M0NSTER - evidence-caged AI bug hunting toolkit that runs on Claude Code (Pro / Max subscription)"
+readme = "README.md"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Nipun Dilshan Senevirathne" }]
+requires-python = ">=3.10"
+keywords = ["bug-bounty", "security", "pentest", "claude-code", "ai-agents", "appsec"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Environment :: Console",
+  "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+]
+# The core cage is pure standard library on purpose: hooks, the gate daemon,
+# the MCP server and the dashboard all run without any third-party package.
+dependencies = []
+
+[project.optional-dependencies]
+mitm = ["cryptography>=42"]
+browser = ["playwright>=1.45"]
+cvss4 = ["cvss>=3.1"]
+full = ["cryptography>=42", "playwright>=1.45", "cvss>=3.1"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+m0n = "m0nster.cli:main"
+m0nster = "m0nster.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["m0nster*"]
+
+[tool.setuptools.package-data]
+m0nster = ["knowledge/*.json", "web/static/*.*", "web/static/vendor/*", "web/static/fonts/*", "web/static/brand/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

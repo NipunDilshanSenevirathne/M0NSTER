@@ -1,0 +1,111 @@
+{
+ "title": "OWASP MCP Top 10 (beta)",
+ "source": "https://owasp.org/www-project-mcp-top-10/",
+ "version": "2025 beta (v0.1)",
+ "note": "Beta list - names may still change.",
+ "items": [
+  {
+   "id": "MCP01:2025",
+   "name": "Token Mismanagement & Secret Exposure",
+   "how_m0nster_proves_it": "Secrets in MCP configs/responses; never used",
+   "agents": [
+    "ai-surface",
+    "code-auditor"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "MCP02:2025",
+   "name": "Privilege Escalation via Scope Creep",
+   "how_m0nster_proves_it": "Over-scoped OAuth/tool permissions proven with own accounts",
+   "agents": [
+    "ai-surface",
+    "authz-breaker"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "MCP03:2025",
+   "name": "Tool Poisoning",
+   "how_m0nster_proves_it": "Malicious tool descriptions/results influencing the target agent",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "MCP04:2025",
+   "name": "Software Supply Chain Attacks & Dependency Tampering",
+   "how_m0nster_proves_it": "Dependency provenance in MCP servers in scope",
+   "agents": [
+    "code-auditor"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "MCP05:2025",
+   "name": "Command Injection & Execution",
+   "how_m0nster_proves_it": "Time/OOB precondition on tool parameters",
+   "agents": [
+    "injection-specialist"
+   ],
+   "experiments": [
+    "time",
+    "ssrf-oob"
+   ]
+  },
+  {
+   "id": "MCP06:2025",
+   "name": "Prompt Injection via Contextual Payloads",
+   "how_m0nster_proves_it": "Indirect injection through tool results; OOB exfil proof",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": [
+    "ssrf-oob"
+   ]
+  },
+  {
+   "id": "MCP07:2025",
+   "name": "Insufficient Authentication & Authorization",
+   "how_m0nster_proves_it": "Unauthenticated MCP endpoints / missing per-user checks (unauth + triad)",
+   "agents": [
+    "unauth-hunter",
+    "authz-breaker"
+   ],
+   "experiments": [
+    "unauth",
+    "triad"
+   ]
+  },
+  {
+   "id": "MCP08:2025",
+   "name": "Lack of Audit and Telemetry",
+   "how_m0nster_proves_it": "Design feedback; rarely a bounty finding alone",
+   "agents": [],
+   "experiments": []
+  },
+  {
+   "id": "MCP09:2025",
+   "name": "Shadow MCP Servers",
+   "how_m0nster_proves_it": "Exposed, unmanaged MCP servers on in-scope assets (unauth)",
+   "agents": [
+    "unauth-hunter"
+   ],
+   "experiments": [
+    "unauth"
+   ]
+  },
+  {
+   "id": "MCP10:2025",
+   "name": "Context Injection & Over-Sharing",
+   "how_m0nster_proves_it": "Context leaking across users/tenants, proven with markers",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": [
+    "triad"
+   ]
+  }
+ ]
+}

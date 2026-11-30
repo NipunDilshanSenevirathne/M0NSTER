@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="M0NSTER engagement dashboard: the cage, missions, evidence, verdicts and findings.">
+<title>M0NSTER</title>
+<link rel="icon" href="/static/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/static/brand/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/vendor/xterm.css">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sections">
+    <div class="sidebar-top">
+      <a class="brand" href="#/command" title="Command center">
+        <span class="brand-tile"><img src="/static/brand/emblem-128.webp" width="34" height="34" alt=""></span>
+        <span class="brand-copy"><span class="wordmark">M<span class="z">0</span>NSTER</span><small>AI bug hunting in a cage</small></span>
+      </a>
+      <button class="icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Close menu"></button>
+    </div>
+    <a class="eng-card" id="eng-card" href="#/settings"></a>
+    <nav id="nav" aria-label="Pages"></nav>
+    <div class="sidebar-foot" id="sidebar-foot"></div>
+  </aside>
+  <div class="scrim-nav" id="scrim-nav" hidden></div>
+  <div class="body">
+    <header class="topbar" id="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"></button>
+      <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+      <div class="top-actions">
+        <button class="search-trigger" id="search-trigger" type="button" aria-keyshortcuts="Control+K Meta+K /" title="Search pages, actions and records"></button>
+        <div class="pop-wrap">
+          <button class="icon-btn round" id="bell" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false"></button>
+          <div class="popover notif" id="notif" role="region" aria-label="Notifications" hidden></div>
+        </div>
+        <button class="kill" id="kill" type="button"></button>
+        <div class="pop-wrap">
+          <button class="avatar-btn" id="avatar" type="button" aria-label="OP, operator menu" aria-haspopup="true" aria-expanded="false">OP</button>
+          <div class="popover menu" id="menu" role="dialog" aria-label="Operator menu" hidden></div>
+        </div>
+      </div>
+    </header>
+    <section class="strip" id="strip" aria-label="Cage status"></section>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1" hidden></aside>
+<dialog class="modal" id="modal" aria-labelledby="modal-title"></dialog>
+<dialog class="modal palette" id="palette" aria-label="Search"></dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/static/icons.js"></script>
+<script src="/static/vendor/xterm.js"></script>
+<script src="/static/vendor/addon-fit.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

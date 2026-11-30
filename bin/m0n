@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# M0NSTER launcher - finds Python 3.10+ and runs the m0nster package from this plugin.
+# On the PATH of Claude Code's Bash tool while the plugin is enabled.
+set -u
+SRC="${BASH_SOURCE[0]}"
+while [ -h "$SRC" ]; do
+  DIR="$(cd -P "$(dirname "$SRC")" && pwd)"; SRC="$(readlink "$SRC")"; [[ $SRC != /* ]] && SRC="$DIR/$SRC"
+done
+ROOT="$(cd -P "$(dirname "$SRC")/.." && pwd)"
+PY="${M0NSTER_PYTHON:-}"
+if [ -z "$PY" ]; then
+  for cand in python3 python py; do
+    if command -v "$cand" >/dev/null 2>&1 && "$cand" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+      PY="$cand"; break
+    fi
+  done
+fi
+if [ -z "$PY" ]; then
+  echo "m0n: Python 3.10+ not found (set M0NSTER_PYTHON=/path/to/python3)" >&2
+  exit 127
+fi
+case "${OSTYPE:-}" in
+  msys*|cygwin*|win32*)
+    WROOT="$(cygpath -w "$ROOT" 2>/dev/null || echo "$ROOT")"
+    export PYTHONPATH="$WROOT${PYTHONPATH:+;$PYTHONPATH}" ;;
+  *)
+    export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" ;;
+esac
+export PYTHONIOENCODING="${PYTHONIOENCODING:-utf-8}"
+exec "$PY" -m m0nster "$@"

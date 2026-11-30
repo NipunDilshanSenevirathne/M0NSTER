@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "m0nster": {
+      "command": "bash",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/bin/m0n",
+        "mcp"
+      ],
+      "env": {
+        "M0NSTER_MCP": "1"
+      }
+    }
+  }
+}

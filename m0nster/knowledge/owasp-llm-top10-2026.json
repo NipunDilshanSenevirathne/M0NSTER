@@ -1,0 +1,110 @@
+{
+ "title": "OWASP Top 10 for LLM Applications (2026)",
+ "source": "https://genai.owasp.org/",
+ "version": "2026 (published Aug 2026)",
+ "note": "Order per the 2026 edition; 2025 identifiers in parentheses. Verify against the official document before quoting ranks.",
+ "items": [
+  {
+   "id": "LLM01:2026",
+   "name": "Prompt Injection (2025: LLM01)",
+   "how_m0nster_proves_it": "Indirect injection with OOB exfil proof carrying the victim test account's marker",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": [
+    "ssrf-oob"
+   ]
+  },
+  {
+   "id": "LLM02:2026",
+   "name": "Sensitive Information Disclosure (2025: LLM02)",
+   "how_m0nster_proves_it": "Cross-user/tenant marker leakage via the AI feature",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": [
+    "triad"
+   ]
+  },
+  {
+   "id": "LLM03:2026",
+   "name": "Excessive Agency (2025: LLM06)",
+   "how_m0nster_proves_it": "Injected content triggers victim-side actions; read-back on the victim test account",
+   "agents": [
+    "ai-surface",
+    "logic-money"
+   ],
+   "experiments": [
+    "triad"
+   ]
+  },
+  {
+   "id": "LLM04:2026",
+   "name": "Supply Chain (2025: LLM03)",
+   "how_m0nster_proves_it": "Model/plugin/artifact provenance issues found in code or config",
+   "agents": [
+    "code-auditor"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "LLM05:2026",
+   "name": "Data and Model Poisoning (2025: LLM04)",
+   "how_m0nster_proves_it": "Only with program interest; poisoning of shared retrieval sources proven with markers",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "LLM06:2026",
+   "name": "Unbounded Consumption (2025: LLM10)",
+   "how_m0nster_proves_it": "Measured cost asymmetry with a handful of requests; never load tests",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "LLM07:2026",
+   "name": "Misinformation (2025: LLM09)",
+   "how_m0nster_proves_it": "Rarely reportable; only when it drives an unsafe action",
+   "agents": [],
+   "experiments": []
+  },
+  {
+   "id": "LLM08:2026",
+   "name": "Hidden Context Exposure (2025: LLM07 System Prompt Leakage)",
+   "how_m0nster_proves_it": "Only reportable when hidden context holds secrets or authorisation logic",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "LLM09:2026",
+   "name": "Vector and Embedding Weaknesses (2025: LLM08)",
+   "how_m0nster_proves_it": "Cross-tenant RAG retrieval triad with a marker in tenant B's document",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": [
+    "triad"
+   ]
+  },
+  {
+   "id": "LLM10:2026",
+   "name": "Improper Output Handling (2025: LLM05)",
+   "how_m0nster_proves_it": "Model output reaching HTML (xss-browser), SQL, shell, URL fetchers",
+   "agents": [
+    "ai-surface",
+    "client-side",
+    "injection-specialist"
+   ],
+   "experiments": [
+    "xss-browser",
+    "ssrf-oob"
+   ]
+  }
+ ]
+}

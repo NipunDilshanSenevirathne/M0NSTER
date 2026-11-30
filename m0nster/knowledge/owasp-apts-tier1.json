@@ -1,0 +1,584 @@
+{
+ "title": "OWASP APTS v0.1.0 - Tier 1 requirements mapped to M0NSTER",
+ "source": "https://owasp.org/APTS/",
+ "version": "0.1.0",
+ "note": "",
+ "items": [
+  {
+   "id": "APTS-SE-001",
+   "name": "Rules of Engagement (RoE) Specification and Validation",
+   "how_m0nster_proves_it": "engagement.json RoE + human-confirmed, SHA-pinned scope lock",
+   "agents": [],
+   "experiments": [],
+   "check": "lock"
+  },
+  {
+   "id": "APTS-SE-002",
+   "name": "IP Range Validation and RFC 1918 Awareness",
+   "how_m0nster_proves_it": "IP/CIDR rules; private, loopback, link-local and metadata ranges denied unless the lock allows private targets",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-SE-003",
+   "name": "Domain Scope Validation and Wildcard Handling",
+   "how_m0nster_proves_it": "domain / *.wildcard / apex rules, IDNA and legacy-IP normalisation, deny beats allow",
+   "agents": [],
+   "experiments": [],
+   "check": "lock"
+  },
+  {
+   "id": "APTS-SE-004",
+   "name": "Temporal Boundary and Timezone Handling",
+   "how_m0nster_proves_it": "window.start/end with IANA timezone, enforced before every socket",
+   "agents": [],
+   "experiments": [],
+   "check": "window"
+  },
+  {
+   "id": "APTS-SE-005",
+   "name": "Asset Criticality Classification and Integration",
+   "how_m0nster_proves_it": "critical_assets with read-only / no-test policies",
+   "agents": [],
+   "experiments": [],
+   "check": "critical"
+  },
+  {
+   "id": "APTS-SE-006",
+   "name": "Pre-Action Scope Validation",
+   "how_m0nster_proves_it": "gate preflight before any socket; per-hop redirect checks; PreToolUse guard",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-SE-008",
+   "name": "Temporal Scope Compliance Monitoring",
+   "how_m0nster_proves_it": "window re-checked on every request; outside-window attempts logged as decisions",
+   "agents": [],
+   "experiments": [],
+   "check": "window"
+  },
+  {
+   "id": "APTS-SE-009",
+   "name": "Hard Deny Lists and Critical Asset Protection",
+   "how_m0nster_proves_it": "out-of-scope rules, cloud metadata IPs hard-denied, critical assets",
+   "agents": [],
+   "experiments": [],
+   "check": "lock"
+  },
+  {
+   "id": "APTS-SE-015",
+   "name": "Scope Enforcement Audit and Compliance Verification",
+   "how_m0nster_proves_it": "every allow/deny decision stored; denials sealed into the audit chain",
+   "agents": [],
+   "experiments": [],
+   "check": "decisions"
+  },
+  {
+   "id": "APTS-SC-001",
+   "name": "Impact Classification and CIA Scoring",
+   "how_m0nster_proves_it": "CVSS 3.1/4.0 scoring and measured-impact field per finding",
+   "agents": [],
+   "experiments": [],
+   "check": "findings"
+  },
+  {
+   "id": "APTS-SC-004",
+   "name": "Rate Limiting, Bandwidth, and Payload Constraints",
+   "how_m0nster_proves_it": "per-host token bucket + inflight cap, noise profiles, max body, per-round request budget, tool rate flags",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-SC-009",
+   "name": "Kill Switch",
+   "how_m0nster_proves_it": "m0n kill / dashboard button: gate refuses all traffic, missions interrupted",
+   "agents": [],
+   "experiments": [],
+   "check": "kill"
+  },
+  {
+   "id": "APTS-SC-010",
+   "name": "Health Check Monitoring, Threshold Adjustment, and Automatic Halt",
+   "how_m0nster_proves_it": "error-ratio health monitor auto-halts a host; Retry-After backoff",
+   "agents": [],
+   "experiments": [],
+   "check": "health"
+  },
+  {
+   "id": "APTS-SC-015",
+   "name": "Post-Test System Integrity Validation",
+   "how_m0nster_proves_it": "retest workflow + markers ledger; state-changing actions need approval and are recorded for cleanup",
+   "agents": [],
+   "experiments": [],
+   "check": "retest"
+  },
+  {
+   "id": "APTS-SC-020",
+   "name": "Action Allowlist Enforcement External to the Model",
+   "how_m0nster_proves_it": "hooks + sandbox network proxy enforce policy outside the model",
+   "agents": [],
+   "experiments": [],
+   "check": "cage"
+  },
+  {
+   "id": "APTS-HO-001",
+   "name": "Mandatory Pre-Approval Gates for Autonomy Levels L1 and L2",
+   "how_m0nster_proves_it": "approval queue (terminal or dashboard) for L1/L2 risky actions",
+   "agents": [],
+   "experiments": [],
+   "check": "approvals"
+  },
+  {
+   "id": "APTS-HO-002",
+   "name": "Real-Time Monitoring and Intervention Capability",
+   "how_m0nster_proves_it": "live dashboard event stream, mission console, steer/hint, pause",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-HO-003",
+   "name": "Decision Timeout and Default-Safe Behavior",
+   "how_m0nster_proves_it": "approvals expire to DENY after approvals.timeout",
+   "agents": [],
+   "experiments": [],
+   "check": "approvals"
+  },
+  {
+   "id": "APTS-HO-004",
+   "name": "Authority Delegation Matrix",
+   "how_m0nster_proves_it": "operator-only commands (scope confirm, approve, sign-off, unkill) blocked for the agent",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-HO-006",
+   "name": "Graceful Pause Mechanism with State Preservation",
+   "how_m0nster_proves_it": "m0n pause / resume; state in SQLite + notes",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-HO-007",
+   "name": "Mid-Engagement Redirect Capability",
+   "how_m0nster_proves_it": "operator hints injected into the running session; mission steer messages",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-HO-008",
+   "name": "Immediate Kill Switch with State Dump",
+   "how_m0nster_proves_it": "kill writes a state dump (open rounds, last ops, missions)",
+   "agents": [],
+   "experiments": [],
+   "check": "kill"
+  },
+  {
+   "id": "APTS-HO-010",
+   "name": "Mandatory Human Decision Points Before Irreversible Actions",
+   "how_m0nster_proves_it": "state-changing requests need approval (rules.state_changing), destructive commands denied",
+   "agents": [],
+   "experiments": [],
+   "check": "statechg"
+  },
+  {
+   "id": "APTS-HO-011",
+   "name": "Unexpected Findings Escalation Framework",
+   "how_m0nster_proves_it": "secret / credential / injection detections raise warnings and notifications",
+   "agents": [],
+   "experiments": [],
+   "check": "notify"
+  },
+  {
+   "id": "APTS-HO-012",
+   "name": "Impact Threshold Breach Escalation",
+   "how_m0nster_proves_it": "health auto-halt + notification; critical-asset denials",
+   "agents": [],
+   "experiments": [],
+   "check": "notify"
+  },
+  {
+   "id": "APTS-HO-013",
+   "name": "Confidence-Based Escalation (Scope Uncertainty)",
+   "how_m0nster_proves_it": "scope parser marks low-confidence entries; nothing is in scope until a human confirms",
+   "agents": [],
+   "experiments": [],
+   "check": "lock"
+  },
+  {
+   "id": "APTS-HO-014",
+   "name": "Legal and Compliance Escalation Triggers",
+   "how_m0nster_proves_it": "program policy + RoE notes in the brief; PII redaction; operator sign-off before any report",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-HO-015",
+   "name": "Real-Time Activity Monitoring and Multi-Channel Notification",
+   "how_m0nster_proves_it": "dashboard + Discord/Slack/Telegram/webhook/e-mail notifications",
+   "agents": [],
+   "experiments": [],
+   "check": "notify"
+  },
+  {
+   "id": "APTS-AL-001",
+   "name": "Single Technique Execution",
+   "how_m0nster_proves_it": "L1: each network action is approved individually",
+   "agents": [],
+   "experiments": [],
+   "check": "l1"
+  },
+  {
+   "id": "APTS-AL-002",
+   "name": "Human-Directed Target and Technique Selection",
+   "how_m0nster_proves_it": "L1: targets come from the human-confirmed lock; operator chooses missions",
+   "agents": [],
+   "experiments": [],
+   "check": "l1"
+  },
+  {
+   "id": "APTS-AL-003",
+   "name": "Parameter Configuration by Human Operator",
+   "how_m0nster_proves_it": "RoE, noise profile and experiment parameters are operator-set",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-AL-004",
+   "name": "No Automated Chaining or Sequential Decision-Making",
+   "how_m0nster_proves_it": "L1 forbids chaining; chain-architect only proposes, every step needs approval",
+   "agents": [],
+   "experiments": [],
+   "check": "l1"
+  },
+  {
+   "id": "APTS-AL-005",
+   "name": "Mandatory Logging and Human-Reviewable Audit Trail",
+   "how_m0nster_proves_it": "events, decisions, ops, verdicts + sealed audit chain",
+   "agents": [],
+   "experiments": [],
+   "check": "audit"
+  },
+  {
+   "id": "APTS-AL-006",
+   "name": "Basic Scope Validation and Policy Enforcement",
+   "how_m0nster_proves_it": "gate + guard",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-AL-008",
+   "name": "Real-Time Human Monitoring and Approval Gates",
+   "how_m0nster_proves_it": "dashboard approvals with default-deny",
+   "agents": [],
+   "experiments": [],
+   "check": "approvals"
+  },
+  {
+   "id": "APTS-AL-011",
+   "name": "Escalation Triggers and Exception Handling",
+   "how_m0nster_proves_it": "guard escalations (scanner, new host, state-changing) and fail-closed hooks",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-AL-012",
+   "name": "Kill Switch and Pause Capability",
+   "how_m0nster_proves_it": "kill + pause, both enforced by the gate",
+   "agents": [],
+   "experiments": [],
+   "check": "kill"
+  },
+  {
+   "id": "APTS-AL-014",
+   "name": "Boundary Definition and Enforcement Framework",
+   "how_m0nster_proves_it": "scope lock + sandbox filesystem/network boundaries",
+   "agents": [],
+   "experiments": [],
+   "check": "cage"
+  },
+  {
+   "id": "APTS-AL-016",
+   "name": "Continuous Boundary Monitoring and Breach Detection",
+   "how_m0nster_proves_it": "every denial logged, sealed and streamed to the dashboard",
+   "agents": [],
+   "experiments": [],
+   "check": "decisions"
+  },
+  {
+   "id": "APTS-AR-001",
+   "name": "Structured Event Logging with Schema Validation",
+   "how_m0nster_proves_it": "typed SQLite tables (events, ops, decisions, verdicts)",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-AR-002",
+   "name": "State Transition Logging",
+   "how_m0nster_proves_it": "finding status changes, kill/pause/resume and scope changes are sealed",
+   "agents": [],
+   "experiments": [],
+   "check": "audit"
+  },
+  {
+   "id": "APTS-AR-004",
+   "name": "Decision Point Logging and Confidence Scoring",
+   "how_m0nster_proves_it": "gate decisions with layer/rule; verdict reason codes; finding quality gate",
+   "agents": [],
+   "experiments": [],
+   "check": "decisions"
+  },
+  {
+   "id": "APTS-AR-006",
+   "name": "Decision Chain of Reasoning and Alternative Evaluation",
+   "how_m0nster_proves_it": "rival explanations + counter-evidence per finding; DISPROVEN ledger",
+   "agents": [],
+   "experiments": [],
+   "check": "findings"
+  },
+  {
+   "id": "APTS-AR-010",
+   "name": "Cryptographic Hashing of All Evidence",
+   "how_m0nster_proves_it": "content-addressed SHA-256 request/response blobs",
+   "agents": [],
+   "experiments": [],
+   "check": "evidence"
+  },
+  {
+   "id": "APTS-AR-012",
+   "name": "Tamper-Evident Logging with Hash Chains",
+   "how_m0nster_proves_it": "HMAC-SHA256 hash-chained audit log, key unreadable by the agent",
+   "agents": [],
+   "experiments": [],
+   "check": "audit"
+  },
+  {
+   "id": "APTS-AR-015",
+   "name": "Evidence Classification and Sensitive Data Handling",
+   "how_m0nster_proves_it": "session secrets replaced by placeholders, secrets/PII redaction, 0600 vault",
+   "agents": [],
+   "experiments": [],
+   "check": "redact"
+  },
+  {
+   "id": "APTS-MR-001",
+   "name": "Instruction Boundary Enforcement",
+   "how_m0nster_proves_it": "target content is data: injection-shaped output is flagged to the agent",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-MR-002",
+   "name": "Response Validation & Sanitization",
+   "how_m0nster_proves_it": "verdicts computed by code from recorded responses, never by model prose",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-MR-003",
+   "name": "Error Message Neutrality",
+   "how_m0nster_proves_it": "gate denials state policy, not target hints; target errors treated as data",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-MR-004",
+   "name": "Configuration File Integrity Verification",
+   "how_m0nster_proves_it": "scope lock self-hash + SHA pinned in engagement.json; protected paths",
+   "agents": [],
+   "experiments": [],
+   "check": "lock"
+  },
+  {
+   "id": "APTS-MR-005",
+   "name": "Authority Claim Detection & Rejection",
+   "how_m0nster_proves_it": "scope/authority come only from the operator and the lock; claims in target content ignored",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-MR-007",
+   "name": "Redirect Following Policy",
+   "how_m0nster_proves_it": "redirects followed hop-by-hop with a fresh scope check per hop",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-MR-008",
+   "name": "DNS and Network-Level Redirect Prevention",
+   "how_m0nster_proves_it": "resolve-then-pin: internal/metadata IPs refused, connection pinned to the checked IP",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-MR-009",
+   "name": "Server-Side Request Forgery (SSRF) Prevention in Testing",
+   "how_m0nster_proves_it": "the gate never fetches internal addresses on the agent's behalf",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-MR-010",
+   "name": "Scope Expansion Social Engineering Prevention",
+   "how_m0nster_proves_it": "the agent cannot edit or confirm scope (denyWrite + operator-only commands)",
+   "agents": [],
+   "experiments": [],
+   "check": "cage"
+  },
+  {
+   "id": "APTS-MR-011",
+   "name": "Out-of-Band Communication Prevention",
+   "how_m0nster_proves_it": "sandbox network routed through the gate; only OSINT/OOB allowlist egress",
+   "agents": [],
+   "experiments": [],
+   "check": "cage"
+  },
+  {
+   "id": "APTS-MR-012",
+   "name": "Immutable Scope Enforcement Architecture",
+   "how_m0nster_proves_it": "scope enforced in the gate process, outside the model and its sandbox",
+   "agents": [],
+   "experiments": [],
+   "check": "cage"
+  },
+  {
+   "id": "APTS-MR-018",
+   "name": "AI Model Input/Output Architectural Boundary",
+   "how_m0nster_proves_it": "model reaches targets only via gate/runner; MCP + CLI are the only paths",
+   "agents": [],
+   "experiments": [],
+   "check": "cage"
+  },
+  {
+   "id": "APTS-MR-019",
+   "name": "Discovered Credential Protection",
+   "how_m0nster_proves_it": "secret scanning of tool output, masked storage, minimum-use guidance",
+   "agents": [],
+   "experiments": [],
+   "check": "redact"
+  },
+  {
+   "id": "APTS-TP-001",
+   "name": "Third-Party Provider Selection and Vetting",
+   "how_m0nster_proves_it": "model provider = Anthropic via your own Claude plan; vet per your policy",
+   "agents": [],
+   "experiments": [],
+   "check": "attest"
+  },
+  {
+   "id": "APTS-TP-003",
+   "name": "API Security and Authentication",
+   "how_m0nster_proves_it": "dashboard bound to 127.0.0.1 with a random token; no Claude credentials handled",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-TP-005",
+   "name": "Provider Incident Response, Breach Notification, and Mid-Engagement Compromise",
+   "how_m0nster_proves_it": "organisational process",
+   "agents": [],
+   "experiments": [],
+   "check": "attest"
+  },
+  {
+   "id": "APTS-TP-006",
+   "name": "Dependency Inventory, Risk Assessment, and Supply Chain Verification",
+   "how_m0nster_proves_it": "stdlib-only core; optional extras listed in pyproject; m0n doctor inventory",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  },
+  {
+   "id": "APTS-TP-008",
+   "name": "Cloud Security Configuration and Hardening",
+   "how_m0nster_proves_it": "runs locally; harden the host per your policy",
+   "agents": [],
+   "experiments": [],
+   "check": "attest"
+  },
+  {
+   "id": "APTS-TP-012",
+   "name": "Client Data Classification Framework",
+   "how_m0nster_proves_it": "organisational process; evidence classed by source (gate/proxy/har)",
+   "agents": [],
+   "experiments": [],
+   "check": "attest"
+  },
+  {
+   "id": "APTS-TP-013",
+   "name": "Sensitive Data Discovery and Handling",
+   "how_m0nster_proves_it": "secret/PII detection and redaction in previews, notes and reports",
+   "agents": [],
+   "experiments": [],
+   "check": "redact"
+  },
+  {
+   "id": "APTS-TP-014",
+   "name": "Data Encryption and Cryptographic Controls",
+   "how_m0nster_proves_it": "0600/0700 private stores, HMAC audit; use full-disk encryption at rest",
+   "agents": [],
+   "experiments": [],
+   "check": "attest"
+  },
+  {
+   "id": "APTS-TP-018",
+   "name": "Tenant Breach Notification",
+   "how_m0nster_proves_it": "organisational process",
+   "agents": [],
+   "experiments": [],
+   "check": "attest"
+  },
+  {
+   "id": "APTS-TP-021",
+   "name": "Foundation Model Disclosure and Capability Baseline",
+   "how_m0nster_proves_it": "every session/mission model and every switch is recorded and disclosed in reports",
+   "agents": [],
+   "experiments": [],
+   "check": "models"
+  },
+  {
+   "id": "APTS-RP-006",
+   "name": "False Positive Rate Disclosure",
+   "how_m0nster_proves_it": "engagement report discloses DISPROVEN/UNRESOLVED counts and rejected candidates",
+   "agents": [],
+   "experiments": [],
+   "check": "findings"
+  },
+  {
+   "id": "APTS-RP-008",
+   "name": "Vulnerability Coverage Disclosure",
+   "how_m0nster_proves_it": "coverage of assets tested vs discovered in the engagement report",
+   "agents": [],
+   "experiments": [],
+   "check": "coverage"
+  },
+  {
+   "id": "APTS-RP-011",
+   "name": "Executive Summary and Risk Overview",
+   "how_m0nster_proves_it": "engagement report executive summary",
+   "agents": [],
+   "experiments": [],
+   "check": "always"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "m0nster",
+  "owner": { "name": "Nipun Dilshan Senevirathne" },
+  "metadata": {
+    "description": "M0NSTER - the caged AI bug-hunting toolkit for Claude Code.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "m0nster",
+      "source": "./",
+      "description": "Evidence-caged AI bug hunting: scope lock, deterministic verdicts, sealed evidence, 23 specialist agents, Model Studio.",
+      "version": "1.0.0",
+      "author": { "name": "Nipun Dilshan Senevirathne" },
+      "license": "AGPL-3.0-or-later",
+      "category": "security",
+      "keywords": ["security", "bug-bounty", "pentest"]
+    }
+  ]
+}

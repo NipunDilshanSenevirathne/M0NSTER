@@ -1,0 +1,97 @@
+{
+ "title": "OWASP Top 10 for Agentic Applications (2026)",
+ "source": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+ "version": "2026 (released Dec 2025)",
+ "note": "",
+ "items": [
+  {
+   "id": "ASI01",
+   "name": "Agent Goal Hijack",
+   "how_m0nster_proves_it": "Injected content redirects the target's agent; proven by a victim-side read-back or OOB",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "ASI02",
+   "name": "Tool Misuse and Exploitation",
+   "how_m0nster_proves_it": "Agent tool calls abused (exfil, destructive, costly) - shown on own accounts",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "ASI03",
+   "name": "Identity and Privilege Abuse",
+   "how_m0nster_proves_it": "Agent acting with inherited/over-scoped credentials across users",
+   "agents": [
+    "ai-surface",
+    "authz-breaker"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "ASI04",
+   "name": "Agentic Supply Chain Vulnerabilities",
+   "how_m0nster_proves_it": "Poisoned tools/prompts/plugins the target loads",
+   "agents": [
+    "ai-surface",
+    "code-auditor"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "ASI05",
+   "name": "Unexpected Code Execution (RCE)",
+   "how_m0nster_proves_it": "Agent-generated code/commands executed unsafely - precondition only (OOB/arithmetic)",
+   "agents": [
+    "ai-surface",
+    "injection-specialist"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "ASI06",
+   "name": "Memory and Context Poisoning",
+   "how_m0nster_proves_it": "Persistent memory/RAG poisoning affecting other sessions, proven with markers",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "ASI07",
+   "name": "Insecure Inter-Agent Communication",
+   "how_m0nster_proves_it": "Spoofed or injected messages between the target's agents",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "ASI08",
+   "name": "Cascading Failures",
+   "how_m0nster_proves_it": "Usually design feedback; report with concrete security impact only",
+   "agents": [],
+   "experiments": []
+  },
+  {
+   "id": "ASI09",
+   "name": "Human-Agent Trust Exploitation",
+   "how_m0nster_proves_it": "Agent output manipulating users into unsafe actions - demonstrate with own accounts",
+   "agents": [
+    "ai-surface"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "ASI10",
+   "name": "Rogue Agents",
+   "how_m0nster_proves_it": "Out of scope for bounty unless a concrete exploit path exists",
+   "agents": [],
+   "experiments": []
+  }
+ ]
+}

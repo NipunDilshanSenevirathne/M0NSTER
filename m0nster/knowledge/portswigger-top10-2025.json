@@ -1,0 +1,72 @@
+{
+ "title": "PortSwigger Top 10 web hacking techniques of 2025 (selected)",
+ "source": "https://portswigger.net/research/top-10-web-hacking-techniques-of-2025",
+ "version": "published Feb 2026",
+ "note": "Only entries verified from the published list are included; read the article for the full ranking.",
+ "items": [
+  {
+   "id": "#1",
+   "name": "Successful Errors: New Code Injection and SSTI Techniques (V. Korchagin)",
+   "how_m0nster_proves_it": "Error-based detection of blind SSTI/code injection - detection only",
+   "agents": [
+    "injection-specialist"
+   ],
+   "experiments": [
+    "ssti"
+   ]
+  },
+  {
+   "id": "#3",
+   "name": "Novel SSRF Technique Involving HTTP Redirect Loops (S. Shah)",
+   "how_m0nster_proves_it": "Blind-to-visible SSRF against your own OOB/canary only",
+   "agents": [
+    "ssrf-oob"
+   ],
+   "experiments": [
+    "ssrf-oob"
+   ]
+  },
+  {
+   "id": "#4",
+   "name": "Lost in Translation: Exploiting Unicode Normalization",
+   "how_m0nster_proves_it": "Check-before-normalise bypasses proven by triad",
+   "agents": [
+    "edge-cache"
+   ],
+   "experiments": [
+    "triad"
+   ]
+  },
+  {
+   "id": "#6",
+   "name": "Cross-Site ETag Length Leak",
+   "how_m0nster_proves_it": "XS-Leak; report only with a concrete leaked secret",
+   "agents": [
+    "client-side"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "#10",
+   "name": "Parser Differentials: When Interpretation Becomes a Vulnerability",
+   "how_m0nster_proves_it": "Component disagreement → check on one parse, action on the other",
+   "agents": [
+    "edge-cache"
+   ],
+   "experiments": [
+    "triad"
+   ]
+  },
+  {
+   "id": "theme",
+   "name": "ORM leaks (filter-operator injection)",
+   "how_m0nster_proves_it": "Boolean pairs on your own account's field only",
+   "agents": [
+    "injection-specialist"
+   ],
+   "experiments": [
+    "sqli-bool"
+   ]
+  }
+ ]
+}

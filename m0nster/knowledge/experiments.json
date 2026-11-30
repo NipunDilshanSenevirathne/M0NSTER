@@ -1,0 +1,188 @@
+{
+ "title": "M0NSTER deterministic experiments",
+ "source": "m0nster/experiments.py",
+ "version": "1.0",
+ "note": "",
+ "items": [
+  {
+   "id": "triad",
+   "name": "triad",
+   "how_m0nster_proves_it": "Authorisation triad: positive control (own object + planted marker), negative control (missing object), test (other tenant's object). CONFIRMED only on the protected marker or a read-back state change.",
+   "agents": [],
+   "experiments": [
+    "triad"
+   ]
+  },
+  {
+   "id": "unauth",
+   "name": "unauth",
+   "how_m0nster_proves_it": "Replay an authenticated request with NO session (or with a guard header/field removed).",
+   "agents": [],
+   "experiments": [
+    "unauth"
+   ]
+  },
+  {
+   "id": "param-read",
+   "name": "param-read",
+   "how_m0nster_proves_it": "Is a parameter even read? present vs absent vs malformed.",
+   "agents": [],
+   "experiments": [
+    "param-read"
+   ]
+  },
+  {
+   "id": "verbs",
+   "name": "verbs",
+   "how_m0nster_proves_it": "Verb matrix (GET/POST/PUT/PATCH/DELETE/OPTIONS/HEAD) - a GET-only sweep misses POST-only actions.",
+   "agents": [],
+   "experiments": [
+    "verbs"
+   ]
+  },
+  {
+   "id": "sqli-bool",
+   "name": "sqli-bool",
+   "how_m0nster_proves_it": "Boolean differential with two independent payload pairs and a stability check.",
+   "agents": [],
+   "experiments": [
+    "sqli-bool"
+   ]
+  },
+  {
+   "id": "time",
+   "name": "time",
+   "how_m0nster_proves_it": "Time-based differential (SQLi / command injection) with alternating controls and 2x scaling.",
+   "agents": [],
+   "experiments": [
+    "time"
+   ]
+  },
+  {
+   "id": "xss-reflect",
+   "name": "xss-reflect",
+   "how_m0nster_proves_it": "Reflection-context map for a canary; never a finding alone.",
+   "agents": [],
+   "experiments": [
+    "xss-reflect"
+   ]
+  },
+  {
+   "id": "xss-browser",
+   "name": "xss-browser",
+   "how_m0nster_proves_it": "Headless Chromium validator: CONFIRMED only when the payload actually executes.",
+   "agents": [],
+   "experiments": [
+    "xss-browser"
+   ]
+  },
+  {
+   "id": "ssti",
+   "name": "ssti",
+   "how_m0nster_proves_it": "Two independent random arithmetic probes must both evaluate.",
+   "agents": [],
+   "experiments": [
+    "ssti"
+   ]
+  },
+  {
+   "id": "redirect",
+   "name": "redirect",
+   "how_m0nster_proves_it": "Open redirect: Location header must point at an attacker-controlled canary host.",
+   "agents": [],
+   "experiments": [
+    "redirect"
+   ]
+  },
+  {
+   "id": "ssrf-oob",
+   "name": "ssrf-oob",
+   "how_m0nster_proves_it": "Inject an out-of-band URL; CONFIRMED only when the OOB server sees the callback.",
+   "agents": [],
+   "experiments": [
+    "ssrf-oob"
+   ]
+  },
+  {
+   "id": "traversal",
+   "name": "traversal",
+   "how_m0nster_proves_it": "File-read signature must appear and must be absent from the baseline.",
+   "agents": [],
+   "experiments": [
+    "traversal"
+   ]
+  },
+  {
+   "id": "cors",
+   "name": "cors",
+   "how_m0nster_proves_it": "Arbitrary Origin reflected + credentials + sensitive marker in the credentialed response.",
+   "agents": [],
+   "experiments": [
+    "cors"
+   ]
+  },
+  {
+   "id": "cache-poison",
+   "name": "cache-poison",
+   "how_m0nster_proves_it": "Unkeyed input reflected, then served to a clean request with the same cache key.",
+   "agents": [],
+   "experiments": [
+    "cache-poison"
+   ]
+  },
+  {
+   "id": "cache-deception",
+   "name": "cache-deception",
+   "how_m0nster_proves_it": "Private marker served to an anonymous request on a cacheable-looking path.",
+   "agents": [],
+   "experiments": [
+    "cache-deception"
+   ]
+  },
+  {
+   "id": "host-header",
+   "name": "host-header",
+   "how_m0nster_proves_it": "Host / X-Forwarded-Host canary reflection map.",
+   "agents": [],
+   "experiments": [
+    "host-header"
+   ]
+  },
+  {
+   "id": "descriptor",
+   "name": "descriptor",
+   "how_m0nster_proves_it": "Decode a client-carried blob; mutate it keeping any signature; triad against a protected marker.",
+   "agents": [],
+   "experiments": [
+    "descriptor"
+   ]
+  },
+  {
+   "id": "jwt",
+   "name": "jwt",
+   "how_m0nster_proves_it": "alg:none / stripped signature / claim tampering against positive + negative controls.",
+   "agents": [],
+   "experiments": [
+    "jwt"
+   ]
+  },
+  {
+   "id": "race",
+   "name": "race",
+   "how_m0nster_proves_it": "Last-byte-synchronised burst, then a read-back that must breach a stated invariant.",
+   "agents": [],
+   "experiments": [
+    "race"
+   ]
+  },
+  {
+   "id": "matrix",
+   "name": "matrix",
+   "how_m0nster_proves_it": "Access matrix across sessions (baseline learning before authz testing).",
+   "agents": [],
+   "experiments": [
+    "matrix"
+   ]
+  }
+ ]
+}

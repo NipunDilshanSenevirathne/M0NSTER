@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Claude Code hook entry point for M0NSTER (runs outside the sandbox, reads the event JSON on stdin).
+exec bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../bin/m0n" hook "$@"

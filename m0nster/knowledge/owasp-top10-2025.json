@@ -1,0 +1,130 @@
+{
+ "title": "OWASP Top 10:2025",
+ "source": "https://owasp.org/Top10/2025/",
+ "version": "2025",
+ "note": "",
+ "items": [
+  {
+   "id": "A01:2025",
+   "name": "Broken Access Control (now includes SSRF)",
+   "how_m0nster_proves_it": "Triads with planted markers; matrix baselines; SSRF via OOB",
+   "agents": [
+    "authz-breaker",
+    "api-mapper",
+    "ssrf-oob"
+   ],
+   "experiments": [
+    "triad",
+    "matrix",
+    "verbs",
+    "ssrf-oob"
+   ]
+  },
+  {
+   "id": "A02:2025",
+   "name": "Security Misconfiguration",
+   "how_m0nster_proves_it": "Signatures with soft-404 baselines; CORS with credentials + marker",
+   "agents": [
+    "unauth-hunter",
+    "client-side"
+   ],
+   "experiments": [
+    "unauth",
+    "cors"
+   ]
+  },
+  {
+   "id": "A03:2025",
+   "name": "Software Supply Chain Failures",
+   "how_m0nster_proves_it": "Version evidence + proven precondition (patch-diff), secrets in repos",
+   "agents": [
+    "code-auditor"
+   ],
+   "experiments": []
+  },
+  {
+   "id": "A04:2025",
+   "name": "Cryptographic Failures",
+   "how_m0nster_proves_it": "Descriptor/JWT tamper triads; ECB/padding-oracle detection",
+   "agents": [
+    "descriptor-cryptanalyst"
+   ],
+   "experiments": [
+    "descriptor",
+    "jwt"
+   ]
+  },
+  {
+   "id": "A05:2025",
+   "name": "Injection",
+   "how_m0nster_proves_it": "Boolean pairs, capped time deltas, arithmetic SSTI, OOB XXE/cmdi",
+   "agents": [
+    "injection-specialist"
+   ],
+   "experiments": [
+    "sqli-bool",
+    "time",
+    "ssti",
+    "ssrf-oob",
+    "param-read"
+   ]
+  },
+  {
+   "id": "A06:2025",
+   "name": "Insecure Design",
+   "how_m0nster_proves_it": "Invariant read-backs on business flows; races",
+   "agents": [
+    "logic-money"
+   ],
+   "experiments": [
+    "race",
+    "triad"
+   ]
+  },
+  {
+   "id": "A07:2025",
+   "name": "Authentication Failures",
+   "how_m0nster_proves_it": "OAuth/JWT/reset/MFA flows proven on the operator's own two accounts",
+   "agents": [
+    "authn-breaker"
+   ],
+   "experiments": [
+    "jwt",
+    "redirect",
+    "host-header"
+   ]
+  },
+  {
+   "id": "A08:2025",
+   "name": "Software or Data Integrity Failures",
+   "how_m0nster_proves_it": "Unsigned/unchecked descriptors, deserialisation candidates from code review",
+   "agents": [
+    "descriptor-cryptanalyst",
+    "code-auditor"
+   ],
+   "experiments": [
+    "descriptor"
+   ]
+  },
+  {
+   "id": "A09:2025",
+   "name": "Security Logging and Alerting Failures",
+   "how_m0nster_proves_it": "Usually not reportable alone; noted in engagement report",
+   "agents": [],
+   "experiments": []
+  },
+  {
+   "id": "A10:2025",
+   "name": "Mishandling of Exceptional Conditions",
+   "how_m0nster_proves_it": "Error-path differentials (param-read malformed leg), fail-open checks proven by triad",
+   "agents": [
+    "injection-specialist",
+    "authz-breaker"
+   ],
+   "experiments": [
+    "param-read",
+    "triad"
+   ]
+  }
+ ]
+}
