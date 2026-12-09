@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>M0NSTER Session Copier</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="icons/icon-48.png" width="32" height="32" alt="">
+  <div>
+    <h1>Session Copier</h1>
+    <p id="site">Reading this tab</p>
+  </div>
+</header>
+
+<label for="name">Session name in M0NSTER</label>
+<input id="name" value="alice" spellcheck="false" autocomplete="off">
+
+<button id="read" class="primary" type="button">Read this site's session</button>
+
+<section id="out" hidden>
+  <div class="row">
+    <span class="k">Cookies</span>
+    <span id="cookie-sum" class="v"></span>
+  </div>
+  <div class="row">
+    <span class="k">Bearer token</span>
+    <select id="token" aria-label="Bearer token found on this site"></select>
+  </div>
+
+  <div class="btns">
+    <button id="copy-cookie" type="button">Copy cookie header</button>
+    <button id="copy-token" type="button">Copy bearer token</button>
+  </div>
+  <button id="copy-cmd" class="primary" type="button">Copy m0n command</button>
+  <p class="hint">Paste the command in your engagement folder, or paste the cookie and token into Rules of engagement, Session vault, Add a session.</p>
+</section>
+
+<p id="msg" role="status"></p>
+<footer>Use it only on test accounts you own. Nothing leaves your browser; the data goes to your clipboard only.</footer>
+<script src="popup.js"></script>
+</body>
+</html>

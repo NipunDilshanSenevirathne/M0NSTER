@@ -102,7 +102,8 @@ class DashAPI:
         return 200, {
             "version": __version__, "name": cfg.get("name"), "program": cfg.get("program"),
             "autonomy": cfg.get("autonomy"), "noise_profile": cfg.get("noise_profile"),
-            "killed": state.killed(eng), "paused": state.paused(eng), "window": {"ok": ok, "text": why, **cfg.get("window", {})},
+            "killed": state.killed(eng), "paused": state.paused(eng), "autopilot": state.autopilot(eng),
+            "window": {"ok": ok, "text": why, **cfg.get("window", {})},
             "lock": {"sha": lock.sha256, "in": [r.describe() for r in lock.in_scope], "out": [r.describe() for r in lock.out_scope],
                      "by": lock.confirmed_by, "at": lock.confirmed_at} if lock else None,
             "counts": {"ops": db.scalar(eng, "SELECT COUNT(*) FROM ops"),
@@ -165,6 +166,8 @@ class DashAPI:
     @route("POST", "/api/kill")
     def kill(self, c: Ctx):
         rec = state.engage_kill(c.eng, "operator", c.arg("reason") or "dashboard kill switch")
+        if c.cfg.get("autopilot", {}).get("stop_on_kill", True) and state.autopilot(c.eng):
+            state.disengage_autopilot(c.eng, "operator:kill")
         for m in self.d.missions.missions.values():
             try:
                 m.interrupt()
@@ -228,6 +231,65 @@ class DashAPI:
         if not ok:
             raise ValueError(f"{aid} is not pending")
         return 200, {"id": aid, "allow": bool(c.arg("allow"))}
+
+    # ================================================================ autopilot (unattended)
+    @route("GET", "/api/autopilot")
+    def autopilot_get(self, c: Ctx):
+        ap = state.autopilot(c.eng)
+        return 200, {"engaged": bool(ap), "autopilot": ap, "settings": c.cfg.get("autopilot", {}),
+                     "campaign": _read_campaign(c.eng)}
+
+    @route("POST", "/api/autopilot")
+    def autopilot_set(self, c: Ctx):
+        op = c.arg("op") or ("on" if c.arg("engage") else "off")
+        if op == "settings":
+            cfg = c.cfg
+            apc = cfg.setdefault("autopilot", config.DEFAULTS["autopilot"].copy())
+            for k in ("auto_approve", "max_auto_risk", "delay_s", "stop_on_kill", "notify", "campaign", "campaign_gap_s"):
+                if c.arg(k) is not None:
+                    apc[k] = c.arg(k)
+            if apc.get("max_auto_risk") not in ("low", "medium", "high", "critical"):
+                raise ValueError("max_auto_risk must be low, medium, high or critical")
+            apc["delay_s"] = max(0, min(600, _int(apc.get("delay_s"), 3)))
+            apc["campaign_gap_s"] = max(10, min(3600, _int(apc.get("campaign_gap_s"), 45)))
+            config.save(c.eng, cfg)
+            if apc.get("campaign"):
+                from . import campaign
+                campaign.reset(c.eng)
+            return 200, {"settings": apc}
+        if op == "on":
+            hours = float(c.arg("hours") or 0)
+            until = int(now() + hours * 3600) if hours else 0
+            rec = state.engage_autopilot(c.eng, "operator", until=until,
+                                         settings={"campaign": bool(c.arg("campaign"))})
+            if c.arg("campaign") is not None:
+                cfg = c.cfg
+                cfg.setdefault("autopilot", {})["campaign"] = bool(c.arg("campaign"))
+                config.save(c.eng, cfg)
+                if c.arg("campaign"):
+                    from . import campaign
+                    campaign.reset(c.eng)
+            return 200, {"engaged": True, "autopilot": rec}
+        state.disengage_autopilot(c.eng, "operator")
+        return 200, {"engaged": False}
+
+    # ================================================================ operator console
+    @route("POST", "/api/console/analyze")
+    def console_analyze(self, c: Ctx):
+        from . import console
+        return 200, console.analyze(c.arg("blob") or "")
+
+    @route("POST", "/api/console/session")
+    def console_session(self, c: Ctx):
+        from . import console
+        return 200, console.ingest(c.eng, c.arg("name") or "", c.arg("blob") or "",
+                                   drop=c.arg("drop") or [], role=c.arg("role") or "",
+                                   tenant=c.arg("tenant") or "", bearer=c.arg("bearer", True))
+
+    @route("POST", "/api/console/exec")
+    def console_exec(self, c: Ctx):
+        from . import console
+        return 200, console.run_command(self.d, c.arg("line") or "")
 
     # ================================================================ scope
     @route("GET", "/api/scope")
@@ -914,6 +976,11 @@ def _ui_config_value(path: str, value):
             raise ValueError("notify.events must be a list")
         return [str(x)[:60] for x in value][:40]
     raise PermissionError(f"{path} can only be changed from your terminal: m0n config set {path} <value>")
+
+
+def _read_campaign(eng: Eng) -> dict | None:
+    from .util import read_json
+    return read_json(eng.state / "campaign.json", None)
 
 
 def _plan_meter(eng: Eng) -> dict | None:

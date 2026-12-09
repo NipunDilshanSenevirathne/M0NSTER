@@ -100,6 +100,65 @@ class Daemon:
             except Exception:  # noqa: BLE001
                 pass
 
+    # ---- Autopilot: operator-side auto-approver + unattended campaign ----
+    RISK_ORDER = {"low": 1, "info": 1, "medium": 2, "med": 2, "high": 3, "critical": 4, "crit": 4}
+
+    def _autopilot_loop(self) -> None:
+        from . import audit, campaign, state
+        from .util import read_json
+        seal_ok: set[str] = set()   # tokens already verified against the audit chain this run
+        while not self.stop_ev.wait(1.5):
+            try:
+                # cheap pre-check: no flag file -> nothing to do (the common case)
+                raw = read_json(self.eng.state / "autopilot.json", None)
+                if not raw:
+                    continue
+                tok = str(raw.get("token", ""))
+                if tok not in seal_ok:
+                    if not state.autopilot_sealed(self.eng, tok):
+                        state.autopilot(self.eng)   # emits the forged-flag warning and is a no-op otherwise
+                        continue
+                    seal_ok.add(tok)
+                ap = state.autopilot(self.eng)   # also enforces the expiry window
+                if not ap:
+                    continue
+                cfg = config.load(self.eng)
+                apc = cfg.get("autopilot", {})
+                if state.killed(self.eng):
+                    if apc.get("stop_on_kill", True):
+                        state.disengage_autopilot(self.eng, "autopilot:kill")
+                    continue
+                if state.paused(self.eng):
+                    continue
+                if apc.get("auto_approve", True) and audit._key(self.eng) is not None:
+                    self._auto_approve(cfg, apc)
+                if apc.get("campaign") and (ap.get("settings") or {}).get("campaign", apc.get("campaign")):
+                    campaign.tick(self, cfg, apc)
+            except Exception as e:  # noqa: BLE001
+                from . import events
+                events.emit(self.eng, "autopilot.error", f"autopilot loop: {e}", actor="daemon", level="error")
+
+    def _auto_approve(self, cfg: dict, apc: dict) -> None:
+        from . import db, notify, state
+        from .util import now
+        cap = self.RISK_ORDER.get(str(apc.get("max_auto_risk", "critical")).lower(), 4)
+        delay = int(apc.get("delay_s", 3))
+        for r in db.all_(self.eng, "SELECT id, ts, risk, summary FROM approvals WHERE status='pending'"):
+            if now() - (r.get("ts") or 0) < delay:
+                continue   # grace period: a watching operator can still veto it
+            lvl = self.RISK_ORDER.get(str(r.get("risk") or "high").lower(), 3)
+            if lvl > cap:
+                continue   # above the auto-approve ceiling: leave it for a human
+            try:
+                if state.decide(self.eng, r["id"], True, "autopilot"):
+                    from . import events
+                    events.emit(self.eng, "autopilot.approved", f"Autopilot approved {r['id']} [{r.get('risk')}]: "
+                                f"{(r.get('summary') or '')[:160]}", actor="autopilot")
+                    if apc.get("notify", True):
+                        notify.send(self.eng, "autopilot", f"Autopilot approved {r['id']}", r.get("summary") or "")
+            except Exception:  # noqa: BLE001
+                pass
+
     def _oob_loop(self) -> None:
         cfg = config.load(self.eng)
         if not cfg.get("oob", {}).get("enabled", True):
@@ -131,7 +190,7 @@ class Daemon:
             "pid": os.getpid(), "version": __version__, "started": now(), "gate_host": g.get("host", "127.0.0.1"),
             "http_port": g.get("http_port"), "socks_port": g.get("socks_port"),
             "dashboard": f"http://{dc.get('host', '127.0.0.1')}:{dc.get('port')}/"}, mode=0o644)
-        for target in (self._notify_loop, self._oob_loop):
+        for target in (self._notify_loop, self._oob_loop, self._autopilot_loop):
             threading.Thread(target=target, daemon=True, name=target.__name__).start()
         events.emit(self.eng, "daemon.up", f"M0NSTER {__version__} daemon up: gate :{g.get('http_port')}/"
                     f":{g.get('socks_port')} dashboard :{dc.get('port')} cage={settings_gen.cage_mode(cfg)}",

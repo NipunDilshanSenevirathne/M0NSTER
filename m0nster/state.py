@@ -61,6 +61,53 @@ def resume(eng: Eng, by: str) -> None:
     events.emit(eng, "resume", f"Resumed by {by}", actor=by)
 
 
+# ---------------------------------------------------------------- autopilot (unattended)
+def autopilot(eng: Eng) -> dict | None:
+    """The engaged autopilot record, but ONLY if it is sealed in the HMAC audit chain.
+    A caged agent can drop an autopilot.json file, but it cannot forge the seal, so a
+    self-engaged autopilot is ignored exactly like an unsealed approval or hint."""
+    rec = _flag(eng, "autopilot")
+    if not rec:
+        return None
+    tok = str(rec.get("token", ""))
+    if autopilot_sealed(eng, tok):
+        if rec.get("until") and now() > rec["until"]:
+            return None
+        return rec
+    if audit.key_path(eng).exists() and audit._key(eng) is not None:
+        events.emit(eng, "autopilot.forged", "Unsealed autopilot flag ignored (not engaged by the operator)",
+                    actor="cage", level="critical")
+    return None
+
+
+def autopilot_sealed(eng: Eng, token: str) -> bool:
+    for rec in audit.iter_records(eng):
+        if rec.get("action") == "autopilot.engaged" and (rec.get("data") or {}).get("token") == token:
+            return True
+    return False
+
+
+def engage_autopilot(eng: Eng, by: str, *, until: int = 0, settings: dict | None = None) -> dict:
+    if audit._key(eng) is None:
+        raise PermissionError("autopilot can only be engaged by the operator (outside the agent sandbox)")
+    tok = new_id("ap", 4)
+    rec = {"by": by, "ts": now(), "until": int(until or 0), "token": tok, "settings": settings or {}}
+    audit.append(eng, by, "autopilot.engaged", {"token": tok, "until": rec["until"]})   # seal first
+    write_json_atomic(eng.state / "autopilot.json", rec)
+    horizon = f" until {datetime.fromtimestamp(rec['until']).isoformat(timespec='minutes')}" if rec["until"] else " (no time limit)"
+    events.emit(eng, "autopilot.on", f"AUTOPILOT engaged by {by}{horizon}: approvals auto-resolve, scope lock still enforced",
+                rec, actor=by, level="warn")
+    return rec
+
+
+def disengage_autopilot(eng: Eng, by: str) -> None:
+    p = eng.state / "autopilot.json"
+    if p.exists():
+        p.unlink()
+    audit.append(eng, by, "autopilot.disengaged", {})
+    events.emit(eng, "autopilot.off", f"Autopilot disengaged by {by}: approvals wait for a human again", actor=by)
+
+
 # ---------------------------------------------------------------- window
 def _parse(ts: str, tz: str):
     if not ts:

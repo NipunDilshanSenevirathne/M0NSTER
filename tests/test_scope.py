@@ -88,3 +88,19 @@ def test_hackerone_csv_import():
     assert by["*.shop.test"]["guess"] == "in"
     assert by["status.shop.test"]["guess"] == "out"
     assert by["com.shop.app"]["guess"] == "exclude"
+
+
+def test_wildcard_inside_a_name_is_enforced():
+    # Coinbase lists status.*.coinbase.com out of scope while *.coinbase.com is in scope
+    from m0nster.scope import infer_rule, split_target
+    out = infer_rule("status.*.coinbase.com")
+    inn = infer_rule("*.coinbase.com")
+
+    def hit(rule, url):
+        sc, host, port, path = split_target(url)
+        return rule.matches(sc, host, port, path, tunnel=False)
+
+    assert hit(out, "https://status.eu.coinbase.com/") and hit(out, "https://status.a.b.coinbase.com/x")
+    assert not hit(out, "https://status.coinbase.com/") and not hit(out, "https://www.coinbase.com/")
+    assert not hit(out, "https://evilstatus.eu.coinbase.com/") and not hit(out, "https://status.eu.coinbase.com.evil.com/")
+    assert hit(inn, "https://api.coinbase.com/") and not hit(inn, "https://coinbase.com.evil.com/")

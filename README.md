@@ -291,7 +291,7 @@ The model list in Model Studio includes the aliases (`default`, `best`, `opus`, 
 ### Linux, macOS, WSL2
 
 ```bash
-git clone https://github.com/NipunDilshanSenevirathne/M0NSTER M0NSTER
+git clone <your M0NSTER repository URL> M0NSTER
 cd M0NSTER
 ./install.sh            # links m0n into ~/.local/bin, installs the plugin, runs m0n doctor
 ./install.sh --extras   # optional: cryptography, playwright and cvss for the extra experiments
@@ -315,7 +315,7 @@ Prefer not to install the plugin? `m0n claude` starts Claude Code with `--plugin
 WSL2 is strongly recommended: it gives you the full cage. For native Windows:
 
 ```powershell
-git clone https://github.com/NipunDilshanSenevirathne/M0NSTER M0NSTER
+git clone <your M0NSTER repository URL> M0NSTER
 # add M0NSTER\bin to your PATH (bin\m0n.cmd runs "py -3 -m m0nster")
 claude plugin marketplace add C:\path\to\M0NSTER
 claude plugin install m0nster@m0nster
@@ -403,8 +403,10 @@ The layout follows Facebook's: a white top bar with search, notifications and yo
 - **Works on a phone**: the left column becomes a menu, tables scroll inside their cards, and the tank rearranges itself.
 - **Accessible by design**: keyboard reachable throughout, visible focus, labelled controls, reduced motion respected, and text contrast at WCAG AA or better in both displays. An axe-core audit of every page in both displays reports no violations.
 
-| Command center | Hunt and missions |
+| Console: paste a session, run commands, control Autopilot | Command center with Autopilot on |
 |---|---|
+| <img src="docs/screenshots/console.jpg" alt="The operator console: a pasted session analyzed into kept auth cookies and a decoded bearer, the Autopilot policy panel and live confirmed findings"> | <img src="docs/screenshots/autopilot.jpg" alt="The command center with the Autopilot banner on and the cage strip showing unattended mode"> |
+| **Command center** | **Hunt and missions** |
 | <img src="docs/screenshots/command-center.jpg" alt="Command center with the tank, the headline numbers, the mission composer and what is waiting for you"> | <img src="docs/screenshots/hunt.jpg" alt="Hunt: start a mission, open a Claude terminal, list missions"> |
 | **Findings: quality gate and sign-off** | **Evidence: one request, byte for byte** |
 | <img src="docs/screenshots/finding-quality-gate.jpg" alt="A finding's quality gate with passing and blocking checks"> | <img src="docs/screenshots/evidence-op.jpg" alt="An evidence record with the masked session header, the response, and curl"> |
@@ -423,7 +425,8 @@ The layout follows Facebook's: a white top bar with search, notifications and yo
 |---|---|
 | **Command center** | Watch the tank: every request meets the glass, blue crosses into scope, red bounces off the lock. Read the headline numbers, start a mission from the composer, see what waits for you, the verdict proportions, the findings pipeline, running missions and the live log. |
 | **Hunt** | Start headless missions (hunt, recon, validate, retest, report, closed ground or your own prompt) with a model, effort, agent, turn and cost cap. Follow a mission's console, steer it with a message, interrupt it, stop it, read its context and plan usage, and switch its model live. Open an interactive Claude terminal in the browser. |
-| **Approvals** | Approve or deny what the agents asked for, with the exact input and a countdown. No answer means no. |
+| **Console** | The master operator console. Paste a logged-in session (Cookie header, `curl`, raw request or token JSON) and it splits out the auth cookies and bearer, decodes the JWT, drops tracking cookies and saves it to the vault in one click. A direct operator command line, Autopilot controls, and a live confirmed-findings strip. |
+| **Approvals** | Approve or deny what the agents asked for, with the exact input and a countdown. No answer means no — unless Autopilot is on, when the daemon auto-resolves them. |
 | **Evidence** | Search every request, open one byte for byte, copy it as curl, replay it with another session or no session, compare two responses after normalisation, export or import HAR, and verify every stored blob against its seal. |
 | **Verdicts** | Every experiment result with its legs in order, its measurements and whether its seal is in the chain. Run any experiment yourself. |
 | **Findings** | A board from candidate to accepted. Edit the write-up, answer the adversarial review and the closure arguments, cite a verdict, run the quality gate, sign off, preview the report per platform and record retests. |
@@ -438,6 +441,33 @@ The layout follows Facebook's: a white top bar with search, notifications and yo
 | **About** | Who made M0NSTER and where to find him (GitHub, website, LinkedIn), the version and license, and the rule that comes before everything else: test only what you are authorised to test. |
 
 The browser can only change the safe parts of the rules of engagement. Switches such as DoS, brute force, the OSINT and install allowlists, the `claude` binary and the dashboard's allowed hosts are refused from the browser and stay terminal-only (`m0n config set`).
+
+---
+
+## Autopilot: unattended testing
+
+For long runs on systems you own, turn on **Autopilot** from the top bar or the Console. While it is on, the daemon auto-resolves the agents' approval requests, so a multi-day test never stalls waiting for you to wake up and click.
+
+What stays true with Autopilot on:
+
+- **The scope lock is still enforced.** Out-of-scope hosts, cloud metadata and the operator's own machine are refused exactly as before. Autopilot resolves the *approval queue*; it does not widen what the gate allows.
+- **The guard's hard denials still apply.** Reverse shells, cage and secret tampering, and proxy bypasses are refused, not queued, so they are never "auto-approved".
+- **Every auto-approval is sealed** in the HMAC audit chain by the daemon (the operator side), so the record is tamper-evident and the agent still cannot forge one.
+- **The kill switch still works** and, by default, turns Autopilot off with it.
+
+Policy knobs (Console → Autopilot): auto-approve up to a risk ceiling (leave at *critical* for "approve everything"), a grace period so a watching operator can still veto, notify-on-approval, and an optional auto-disengage timer.
+
+**Campaign** (optional): with Autopilot on and campaign enabled, the daemon runs the loop itself — recon, then hunt the ranked surface, then validate — one mission at a time, and confirmed findings stream to the Console. It only starts missions you could start by hand; the cage gates everything they do.
+
+Autopilot removes the approval *prompts*; it does not remove the cage. Use it only where you are authorised to test unattended.
+
+## The operator console
+
+The **Console** page is the "master chat": one place where the operator has full control, outside the agent sandbox.
+
+- **Add a session from a paste.** Paste a `Cookie:` header, a copied `curl` command, a raw HTTP request, or JSON with an `access_token`, and the console detects the format, splits out the auth cookies and the bearer token, decodes any JWT (subject and expiry), keeps the cookies that look like a login and drops analytics/consent cookies, and saves the result to the vault in one click. Re-pasting under the same name merges the cookies. The companion **Session Copier** Chrome extension grabs a session straight from a logged-in tab.
+- **Operator command line.** `autopilot on|off [hours]`, `campaign on|off`, `scope check <url>`, `kill <reason>` / `release`, `hint <text>`, `sessions`, `status`. It is not a shell: each verb maps to the same operator action a dashboard button performs, so the console has full operator power without being a remote-code box.
+- **Live confirmed findings** stream in as experiments prove them.
 
 ---
 
@@ -679,6 +709,7 @@ Everything lives in `.m0nster/engagement.json`, editable from the dashboard (saf
 | Prompt injection from target content | Target responses are labelled as data in the agent's context; injection-shaped text is flagged; scope and authority come only from the lock and the operator. |
 | The agent edits the scope, RoE, evidence or audit chain | Protected paths are denied to the sandbox and to the guard; the lock is SHA-pinned; evidence blobs are hashed and the chain is HMAC-sealed with a key the sandbox cannot read. |
 | The agent forges an approval, a hint or a sign-off | The SQLite database is writable from the sandbox, but approvals, hints and sign-offs only count when a matching record is sealed in the audit chain. An unsealed "allow" is treated as a forgery, denied and reported. |
+| The agent turns on Autopilot to free itself | Autopilot auto-approves only when the engaged flag is itself sealed in the audit chain; the daemon (not the agent) seals each auto-approval. A self-engaged autopilot flag with no matching seal is ignored. Autopilot never widens the scope lock or lifts a guard denial, and the kill switch disengages it. |
 | Session secrets leaking into the model or reports | Sessions are referenced by name; secrets are injected by the gate and masked in recorded headers, bodies, previews and reports, including JWT signature segments. |
 | Overspending your plan | Subscription guard, mission cap, plan meters and the plan-limit guard. |
 | Unsafe actions | No shells, pivoting, data dumps, DoS or brute force; state-changing requests need approval at L2; the kill switch interrupts every mission. |
@@ -739,15 +770,17 @@ M0NSTER/
 │   ├── findings.py ledger.py noise.py report.py cvss.py graph.py recon.py   hunting
 │   ├── claude_bridge.py models.py settings_gen.py mcp_server.py            Claude Code integration
 │   ├── daemon.py web.py dash_api.py agent_api.py notify.py                 daemon and dashboard
+│   ├── state.py console.py campaign.py                                     controls, console, Autopilot campaign
 │   ├── knowledge/       standards packs (JSON)
 │   └── web/static/      the dashboard (vanilla JS, no build step; xterm.js, Inter and Lucide icons bundled)
+├── extensions/          the Session Copier Chrome extension
 ├── templates/           the engagement CLAUDE.md
 ├── tests/               pytest suite and the vulnerable lab API
 └── tools/               generators for agents and skills
 ```
 
 ```bash
-python3 -m pytest -q                  # 56 tests: scope, guard, audit chain, experiments, daemon, dashboard, reports, MCP
+python3 -m pytest -q                  # 79 tests: scope, guard, audit chain, experiments, daemon, dashboard, autopilot, console, reports, MCP
 claude plugin validate --strict .     # validate the plugin manifest
 python3 tools/gen_agents_1.py         # regenerate agents after editing their source
 ```

@@ -106,9 +106,11 @@ def run() -> list[dict]:
 
 
 def _install_hint(t: str) -> str:
-    pd = {"subfinder", "dnsx", "httpx", "katana", "naabu", "nuclei", "interactsh-client", "chaos"}
+    pd = {"subfinder": "subfinder/v2/cmd/subfinder", "dnsx": "dnsx/cmd/dnsx", "httpx": "httpx/cmd/httpx",
+          "katana": "katana/cmd/katana", "naabu": "naabu/v2/cmd/naabu", "nuclei": "nuclei/v3/cmd/nuclei",
+          "interactsh-client": "interactsh/cmd/interactsh-client", "chaos": "chaos-client/cmd/chaos"}
     if t in pd:
-        return f"go install -v github.com/projectdiscovery/{t if t != 'interactsh-client' else 'interactsh'}/cmd/{t}@latest"
+        return f"go install -v github.com/projectdiscovery/{pd[t]}@latest"
     return {"gau": "go install github.com/lc/gau/v2/cmd/gau@latest", "ffuf": "go install github.com/ffuf/ffuf/v2@latest",
             "dalfox": "go install github.com/hahwul/dalfox/v2@latest", "arjun": "pipx install arjun",
             "waymore": "pipx install waymore", "sqlmap": "pipx install sqlmap", "semgrep": "pipx install semgrep",

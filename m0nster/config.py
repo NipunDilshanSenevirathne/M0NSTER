@@ -55,10 +55,23 @@ DEFAULTS: dict[str, Any] = {
     "dashboard": {"host": "127.0.0.1", "port": 8777},
     "oob": {"server": "", "client": "interactsh-client", "enabled": True},
     "approvals": {"channel": "terminal", "timeout": 300},
+    # Autopilot = unattended testing. The daemon (operator-side, holds the audit key) auto-seals
+    # approvals so long runs never stall on them. The scope lock and the guard's hard denials are
+    # NOT touched: out-of-scope, metadata, reverse shells and cage tampering are still refused.
+    "autopilot": {
+        "auto_approve": True,          # auto-resolve agent approval requests
+        "max_auto_risk": "critical",   # auto-approve up to this risk (low|medium|high|critical)
+        "delay_s": 3,                  # grace period so a watching operator can still veto
+        "stop_on_kill": True,          # engaging the kill switch also disengages autopilot
+        "notify": True,                # send a notification each time it auto-approves
+        "campaign": False,             # also run the unattended recon->hunt->validate loop
+        "campaign_gap_s": 45,          # pause between campaign missions
+    },
     "health": {"error_ratio": 0.6, "min_samples": 25, "window_s": 60, "halt_s": 300},
     "models": models.default_models("max5"),
     "notify": {"events": ["finding.confirmed", "kill", "health.halt", "approval.pending", "mission.done",
-                          "mission.blocked", "approval.forged"]},
+                          "mission.blocked", "approval.forged", "autopilot.on", "autopilot.off", "autopilot.forged",
+                          "campaign.mission"]},
     "claude": {"binary": "claude", "plugin_mode": "auto", "extra_args": [], "subscription_only": True},
     "scope_lock_sha256": "",
 }
@@ -68,6 +81,7 @@ AUTONOMY = {
     "L2": "Supervised - state-changing actions, scanners and new hosts need approval",
     "L3": "Semi-autonomous - only high-risk actions need approval",
     "L4": "Autonomous within RoE - only irreversible / unexpected escalations stop",
+    "L5": "Unattended - with Autopilot on, nothing stops for approval (scope lock still enforced)",
 }
 NOISE_PROFILES = {
     "quiet": {"rps": 2.0, "burst": 4, "inflight": 1, "jitter_ms": 400},

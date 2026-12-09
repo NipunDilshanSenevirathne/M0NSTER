@@ -111,6 +111,15 @@ def split_target(target: str) -> tuple[str, str, int | None, str]:
     return scheme, host, port, (u.path or "/")
 
 
+_LABELS = r"[a-z0-9_-]+(?:\.[a-z0-9_-]+)*"
+
+
+def _glob_host(pattern: str, host: str) -> bool:
+    """Match a host against a pattern whose * stands for one or more DNS labels."""
+    rx = _LABELS.join(re.escape(part) for part in pattern.lower().rstrip(".").split("*"))
+    return re.fullmatch(rx, host.lower().rstrip(".")) is not None
+
+
 # ------------------------------------------------------------------ rules
 @dataclass
 class Rule:
@@ -136,6 +145,9 @@ class Rule:
 
     def _host_match(self, host: str) -> bool:
         v = self.value.lower().rstrip(".")
+        if self.type in ("domain", "wildcard") and "*" in (v[2:] if v.startswith("*.") else v):
+            # a wildcard inside the name, as in status.*.coinbase.com: each * stands for one or more labels
+            return _glob_host(v, host) or (self.include_apex and self.type == "wildcard" and _glob_host(v[2:], host))
         if self.type == "domain":
             return host == norm_host(v)
         if self.type == "wildcard":

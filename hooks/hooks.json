@@ -58,17 +58,6 @@
         ]
       }
     ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/m0n-hook\" SubagentStart",
-            "timeout": 20
-          }
-        ]
-      }
-    ],
     "SubagentStop": [
       {
         "hooks": [

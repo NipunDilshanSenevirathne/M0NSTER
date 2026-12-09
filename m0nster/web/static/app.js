@@ -92,7 +92,7 @@
   const take = (k) => { const v = G.next[k]; delete G.next[k]; return v; };
 
   const NAV = [
-    ['Watch', [['command', 'Command center'], ['hunt', 'Hunt'], ['approvals', 'Approvals']]],
+    ['Watch', [['command', 'Command center'], ['hunt', 'Hunt'], ['console', 'Console'], ['approvals', 'Approvals']]],
     ['Prove', [['evidence', 'Evidence'], ['verdicts', 'Verdicts'], ['findings', 'Findings'], ['ledger', 'Closed ground'], ['noise', 'Noise gate']]],
     ['Map', [['scope', 'Scope lock'], ['recon', 'Recon & assets']]],
     ['Tune', [['models', 'Model Studio'], ['agents', 'Agents & skills'], ['knowledge', 'Knowledge'], ['settings', 'Rules of engagement']]],
@@ -177,9 +177,12 @@
         cell(util == null ? 'Plan usage' : WINDOW_NAME[plan.window] || 'Plan usage', util == null ? 'Not reported yet' : [h('span', { class: `meter${util >= 0.85 ? ' hot' : ''}` }, h('i', { style: { width: `${Math.min(100, util * 100).toFixed(0)}%` } })), `${(util * 100).toFixed(0)}%`], () => go('models'),
           util == null ? 'Refresh it in Model Studio, or start a mission: Claude Code reports your plan windows as it works' : `${plan.source === 'live' ? 'Reported live by Claude Code' : 'From the last refresh in Model Studio'}${plan.resets ? `, resets ${resetText(plan.resets)}` : ''}`),
         cell('Gate', [h('span', { class: 'num' }, `${ov.counts.allowed} allowed`), h('span', { class: 'sep' }, '/'), h('span', { class: 'num deny' }, `${ov.counts.denied} denied`)], () => go('evidence')),
-        cell('Approvals', ov.counts.approvals ? [h('span', { class: 'dot warn' }), `${ov.counts.approvals} waiting`] : [h('span', { class: 'dot' }), 'None waiting'], () => go('approvals')),
+        ov.autopilot
+          ? cell('Autopilot', [h('span', { class: 'dot bad blink' }), 'Unattended'], () => go('console'), 'Approvals are auto-resolving. Open the Console to stop.')
+          : cell('Approvals', ov.counts.approvals ? [h('span', { class: 'dot warn' }), `${ov.counts.approvals} waiting`] : [h('span', { class: 'dot' }), 'None waiting'], () => go('approvals')),
       );
     }
+    renderAutopilotChrome(ov);
 
     const kill = $('#kill');
     const killed = !!(ov && ov.killed);
@@ -196,6 +199,56 @@
       h('a', { class: 'made-by', href: '#/about' }, `M0NSTER ${ov ? txt(ov.version) : ''} by Nipun Dilshan Senevirathne`));
     updateBell();
   }
+  function renderAutopilotChrome(ov) {
+    const ap = ov && ov.autopilot;
+    const btn = $('#autopilot');
+    btn.className = `autopilot-btn${ap ? ' on' : ''}`;
+    btn.setAttribute('aria-pressed', String(!!ap));
+    put(btn, icon('autopilot'), h('span', { class: 'label' }, ap ? 'Autopilot on' : 'Autopilot'));
+    btn.title = ap ? 'Unattended mode is on: approvals auto-resolve. Click to turn off.' : 'Turn on unattended mode: no approval prompts during long runs';
+    const banner = $('#autopilot-banner');
+    if (!ap) { banner.hidden = true; put(banner); return; }
+    const until = ap.until ? ` until ${when(ap.until)}` : ' with no time limit';
+    const camp = (ap.settings && ap.settings.campaign) ? ' Campaign is driving missions.' : '';
+    banner.hidden = false;
+    put(banner, icon('autopilot'),
+      h('span', { class: 'grow' }, h('b', null, 'Autopilot is on'), ` — approvals resolve automatically${until}. The scope lock still blocks anything out of scope.${camp}`),
+      h('button', { class: 'btn sm ghost-light', type: 'button', onclick: () => go('console') }, 'Open Console'),
+      h('button', { class: 'btn sm light', type: 'button', onclick: disengageAutopilot }, 'Turn off'));
+  }
+  async function engageAutopilot() {
+    const dlg = $('#modal');
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (v) => { if (settled) return; settled = true; if (dlg.open) dlg.close(); resolve(v); };
+      const hours = h('input', { type: 'number', min: '0', step: '0.5', value: '0', 'aria-label': 'Hours' });
+      const camp = h('input', { type: 'checkbox' });
+      const confirmBtn = h('button', { class: 'btn solid-danger', type: 'submit' }, icon('autopilot'), 'Engage Autopilot');
+      const form = h('form', { method: 'dialog' },
+        h('div', { class: 'm-h' }, h('h2', { id: 'modal-title' }, 'Engage Autopilot'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: () => done(null) }, icon('x'))),
+        h('div', { class: 'm-b' },
+          h('p', null, 'Unattended mode: the daemon auto-approves what the agents request, so a long run never stops for you. Every auto-approval is still sealed in the audit chain, the scope lock still blocks out-of-scope traffic, and the kill switch still works.'),
+          callout('warn', 'Use this only on systems you own or are authorised to test for long sessions.'),
+          field(h('span', null, 'Auto-disengage after (hours) ', h('span', { class: 'hint' }, '0 = no time limit')), hours),
+          h('label', { class: 'check' }, camp, h('span', null, 'Also run the unattended campaign: recon, then hunt the ranked surface, then validate, on its own'))),
+        h('div', { class: 'm-f' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => done(null) }, 'Cancel'), confirmBtn));
+      form.addEventListener('submit', (e) => { e.preventDefault(); done({ hours: Number(hours.value) || 0, campaign: camp.checked }); });
+      dlg.onclose = () => done(null);
+      put(dlg, form);
+      dlg.showModal();
+      hours.focus();
+    }).then(async (res) => {
+      if (res == null) return;
+      await act(() => post('/api/autopilot', { op: 'on', hours: res.hours, campaign: res.campaign }),
+        res.campaign ? 'Autopilot on with campaign. It will hunt on its own.' : 'Autopilot on. Approvals auto-resolve.');
+      refreshOverview();
+    });
+  }
+  async function disengageAutopilot() {
+    await act(() => post('/api/autopilot', { op: 'off' }), 'Autopilot off. Approvals wait for you again.');
+    refreshOverview();
+  }
+
   async function engageKill() {
     const reason = await askDialog({
       title: 'Engage the kill switch', danger: true, confirm: 'Engage kill switch',
@@ -230,16 +283,19 @@
 
   // ================================================================== notifications
   const NOTE_KINDS = new Set(['approval.pending', 'approval.expired', 'approval.forged', 'finding.confirmed', 'finding.signoff', 'kill', 'kill.released',
-    'pause', 'resume', 'model.switch', 'plan.limit', 'health.halt', 'injection.detected', 'oob.hit', 'scope.locked', 'job.error', 'oob.error', 'hint.rejected']);
+    'pause', 'resume', 'model.switch', 'plan.limit', 'health.halt', 'injection.detected', 'oob.hit', 'scope.locked', 'job.error', 'oob.error', 'hint.rejected',
+    'autopilot.on', 'autopilot.off', 'autopilot.forged', 'campaign.mission']);
   const KIND_LABEL = {
     'approval.pending': 'Approval needed', 'approval.expired': 'Approval expired', 'approval.forged': 'Forged approval refused',
     'finding.confirmed': 'Finding confirmed', 'finding.signoff': 'Finding signed off', kill: 'Kill switch engaged', 'kill.released': 'Kill switch released',
     pause: 'Engagement paused', resume: 'Engagement resumed', 'model.switch': 'Model switched', 'plan.limit': 'Plan limit', 'health.halt': 'Host halted',
     'injection.detected': 'Prompt injection detected', 'oob.hit': 'Out-of-band interaction', 'scope.locked': 'Scope locked', 'job.error': 'Job failed',
     'oob.error': 'Out-of-band listener stopped', 'hint.rejected': 'Operator note refused',
+    'autopilot.on': 'Autopilot engaged', 'autopilot.off': 'Autopilot disengaged', 'autopilot.forged': 'Forged autopilot refused',
+    'campaign.mission': 'Campaign mission started',
   };
   const NOTE_ROUTE = { approval: 'approvals', finding: 'findings', kill: 'command', pause: 'command', resume: 'command', model: 'models', plan: 'models',
-    health: 'settings', injection: 'audit', oob: 'verdicts', scope: 'scope', job: 'recon', hint: 'settings' };
+    health: 'settings', injection: 'audit', oob: 'verdicts', scope: 'scope', job: 'recon', hint: 'settings', autopilot: 'console', campaign: 'console' };
   const LEVEL_TONE = { info: ['blue', 'activity'], success: ['green', 'ok'], warn: ['amber', 'warn'], error: ['red', 'bad'], critical: ['red', 'siren'] };
   const isNote = (ev) => NOTE_KINDS.has(ev.kind) && !(ev.kind === 'plan.limit' && ev.level === 'info');
   function addNote(ev, unread = true) {
@@ -329,8 +385,9 @@
       G.lastEvent = ev.id;
       for (const fn of listeners) { try { fn(ev); } catch (e) { /* ignore */ } }
       addNote(ev, true);
-      if (ev.kind === 'approval.pending') { toast(`Approval needed: ${short(ev.summary, 120)}`, 'warn', 8000); refreshOverview(); }
+      if (ev.kind === 'approval.pending') { if (!(G.ov && G.ov.autopilot)) toast(`Approval needed: ${short(ev.summary, 120)}`, 'warn', 8000); refreshOverview(); }
       else if (ev.kind === 'kill' || ev.kind === 'kill.released' || ev.kind === 'pause' || ev.kind === 'resume') refreshOverview();
+      else if (ev.kind === 'autopilot.on' || ev.kind === 'autopilot.off') refreshOverview();
       else if (ev.kind === 'finding.confirmed') toast(short(ev.summary, 140), 'ok', 7000);
       else if (ev.kind === 'models.changed' || ev.kind === 'model.switch') G.models = null;
     });
@@ -972,6 +1029,157 @@
     ro.observe(box);
     return () => { d1.dispose(); ro.disconnect(); ws.close(); term.dispose(); };
   }
+
+  // ---------------------------------------------------------------- console (master operator chat)
+  PAGES.console = async (root) => {
+    const ap = await api('/api/autopilot');
+
+    // --- paste-and-analyze a session -------------------------------------------------
+    const name = h('input', { value: 'one', 'aria-label': 'Session name', spellcheck: 'false' });
+    const role = h('input', { placeholder: 'role (optional)', 'aria-label': 'Role' });
+    const tenant = h('input', { placeholder: 'tenant (optional)', 'aria-label': 'Tenant' });
+    const blob = h('textarea', { rows: 7, class: 'mono', spellcheck: 'false',
+      placeholder: 'Paste anything from a logged-in test account:\n  • a Cookie header\n  • a copied curl command\n  • a raw HTTP request\n  • JSON with an access_token\nThe console splits out the auth cookies and token, decodes JWTs and drops tracking cookies.' });
+    const analysis = h('div', { class: 'analysis' });
+    const addBtn = h('button', { class: 'btn primary', type: 'button', disabled: true }, icon('key'), 'Add session');
+    let current = null;
+    const renderAnalysis = (a) => {
+      current = a;
+      if (!a || (!a.cookies.length && !a.bearer_present)) {
+        addBtn.disabled = true;
+        put(analysis, a ? empty('Nothing detected', 'No cookies or token found in that paste.', null, 'filter') : null);
+        return;
+      }
+      addBtn.disabled = false;
+      const sub = a.subject ? chip(`subject ${short(a.subject, 30)}`, 'info') : null;
+      const bexp = a.bearer_jwt && a.bearer_jwt.expired;
+      put(analysis,
+        h('div', { class: 'row', style: { marginBottom: '10px' } }, chip(a.kind, 'info'), chip(`${a.kept} kept`, 'ok'), a.dropped ? chip(`${a.dropped} dropped`, '') : null, sub,
+          a.bearer_present ? chip(bexp ? 'bearer expired' : 'bearer token', bexp ? 'bad' : 'ok') : null),
+        a.warnings.length ? a.warnings.map((w) => callout('warn', w)) : null,
+        a.bearer_present ? h('div', { class: 'tok-row' }, h('span', { class: 'tone sm violet' }, icon('key')),
+          h('div', null, h('b', null, 'Authorization'), h('div', { class: 'small mono muted' }, a.bearer_preview),
+            a.bearer_jwt && a.bearer_jwt.exp ? h('div', { class: 'small muted' }, `expires ${when(a.bearer_jwt.exp)}`) : null)) : null,
+        h('div', { class: 'ck-head small muted' }, 'Keep which cookies?'),
+        h('div', { class: 'ck-list' }, a.cookies.map((c) => {
+          const cb = h('input', { type: 'checkbox', checked: c.keep, 'data-name': c.name, 'aria-label': `keep ${c.name}` });
+          const je = c.jwt && c.jwt.expired;
+          return h('label', { class: 'ck' }, cb, h('span', { class: 'grow' }, h('b', { class: 'mono' }, c.name),
+            h('span', { class: 'small muted' }, `  ${c.why}${c.jwt ? (je ? ' · JWT expired' : ' · JWT') : ''}`)),
+            h('span', { class: 'small mono muted ck-prev' }, c.preview));
+        })));
+    };
+    let t = null;
+    blob.addEventListener('input', () => {
+      clearTimeout(t);
+      const v = blob.value.trim();
+      if (!v) { put(analysis); addBtn.disabled = true; return; }
+      t = setTimeout(async () => { const a = await act(() => post('/api/console/analyze', { blob: v })); if (a) renderAnalysis(a); }, 300);
+    });
+    addBtn.addEventListener('click', async () => {
+      const drop = [...analysis.querySelectorAll('.ck input:not(:checked)')].map((x) => x.getAttribute('data-name'));
+      const r = await act(() => post('/api/console/session', { name: name.value, blob: blob.value, drop, role: role.value, tenant: tenant.value }),
+        null);
+      if (r) { toast(`Session "${r.name}" saved: ${r.saved_cookies} cookies${r.bearer ? ' + bearer' : ''}`, 'ok'); blob.value = ''; put(analysis); addBtn.disabled = true; renderSessions(); }
+    });
+    const sessWrap = h('div');
+    const renderSessions = async () => {
+      const s = await api('/api/sessions');
+      put(sessWrap, s.sessions.length
+        ? table([['Name', (x) => h('b', null, x.name)], ['Role', (x) => txt(x.role)], ['Tenant', (x) => txt(x.tenant)],
+          ['Cookies', (x) => `${(x.cookies || []).length}`], ['Via', (x) => txt(x.origin)]], s.sessions)
+        : empty('No sessions yet', 'Paste a logged-in session above to add the first one.', null, 'users'));
+    };
+
+    // --- command bar -----------------------------------------------------------------
+    const cmdLog = h('div', { class: 'cmd-log', role: 'log', 'aria-live': 'polite' });
+    const cmdIn = h('input', { class: 'mono', placeholder: 'Type a command (help), e.g. autopilot on 8  ·  scope check https://…  ·  kill reason', 'aria-label': 'Operator command', spellcheck: 'false' });
+    const cmdLine = (cls, ...kids) => { cmdLog.prepend(h('div', { class: `cmd-line ${cls}` }, ...kids)); };
+    const runCmd = async () => {
+      const line = cmdIn.value.trim();
+      if (!line) return;
+      cmdLine('in', h('span', { class: 'faint' }, '› '), line);
+      cmdIn.value = '';
+      const r = await act(() => post('/api/console/exec', { line }));
+      if (!r) { cmdLine('err', 'command failed'); return; }
+      if (r.help) for (const [c, d] of r.help) cmdLine('out', h('b', { class: 'mono' }, c), h('span', { class: 'muted' }, `  ${d}`));
+      if (r.sessions) cmdLine('out', `sessions: ${r.sessions.join(', ') || 'none'}`);
+      if (r.say) cmdLine('out', r.say);
+      if (r.saved_cookies != null) cmdLine('out', `saved ${r.saved_cookies} cookies${r.bearer ? ' + bearer' : ''}`);
+      if (/autopilot|kill|campaign/.test(line)) refreshOverview();
+      renderSessions();
+    };
+    cmdIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') runCmd(); });
+
+    // --- autopilot panel -------------------------------------------------------------
+    const apBox = h('div');
+    const renderAp = (data) => {
+      const on = data.engaged;
+      const s = data.settings || {};
+      const risk = h('select', { 'aria-label': 'Auto-approve up to risk' }, ['low', 'medium', 'high', 'critical'].map((r) => h('option', { value: r }, r)));
+      risk.value = s.max_auto_risk || 'critical';
+      const delay = h('input', { type: 'number', min: '0', max: '600', value: s.delay_s != null ? s.delay_s : 3, 'aria-label': 'Grace period seconds' });
+      const campaign = toggle('Run the unattended campaign (recon → hunt → validate) on its own', !!s.campaign);
+      const notifyT = toggle('Notify me on every auto-approval', s.notify !== false);
+      const stopKill = toggle('Kill switch also turns Autopilot off', s.stop_on_kill !== false);
+      put(apBox,
+        on ? callout('warn', h('b', null, 'Autopilot is on. '), `Approvals auto-resolve${data.autopilot && data.autopilot.until ? ` until ${when(data.autopilot.until)}` : ' with no time limit'}. The scope lock still blocks out-of-scope traffic.`)
+           : callout('info', 'Autopilot is off. The agents stop and wait for you on anything your autonomy level reserves for a human.'),
+        data.campaign && on && s.campaign ? callout('info', `Campaign phase: ${txt(data.campaign.phase)} (${data.campaign.hunts || 0} hunts done).`) : null,
+        h('div', { class: 'row', style: { margin: '12px 0' } },
+          on ? h('button', { class: 'btn solid-danger', type: 'button', onclick: disengageAutopilot }, icon('autopilot'), 'Turn Autopilot off')
+             : h('button', { class: 'btn primary', type: 'button', onclick: engageAutopilot }, icon('autopilot'), 'Engage Autopilot')),
+        h('hr', { class: 'sep' }),
+        h('div', { class: 'sub-h' }, 'Autopilot policy'),
+        h('div', { class: 'form' },
+          h('div', { class: 'form cols' }, field('Auto-approve up to', risk, 'Anything above this still waits for you'), field('Grace period (s)', delay, 'A watching operator can still veto within this')),
+          campaign.el, notifyT.el, stopKill.el,
+          h('div', null, h('button', { class: 'btn', type: 'button', onclick: async () => {
+            const r = await act(() => post('/api/autopilot', { op: 'settings', max_auto_risk: risk.value, delay_s: Number(delay.value),
+              campaign: campaign.input.checked, notify: notifyT.input.checked, stop_on_kill: stopKill.input.checked }), 'Autopilot policy saved');
+            if (r) { renderAp({ ...data, settings: r.settings }); refreshOverview(); }
+          } }, 'Save policy'))));
+    };
+    renderAp(ap);
+
+    // --- live confirmed findings -----------------------------------------------------
+    const confirmedBox = h('div');
+    const renderConfirmed = async () => {
+      const r = await api('/api/findings');
+      const conf = r.findings.filter((f) => ['confirmed', 'ready', 'reported', 'accepted', 'resolved'].includes(f.status)).slice(0, 12);
+      put(confirmedBox, conf.length
+        ? h('div', { class: 'plist' }, conf.map((f) => h('a', { class: 'pitem', href: `#/findings/${f.id}` },
+          h('span', { class: `tone sm ${f.severity === 'critical' || f.severity === 'high' ? 'red' : 'green'}` }, icon('confirmed')),
+          h('span', null, h('strong', null, txt(f.title)), h('small', null, `${f.id}${f.severity ? ` · ${f.severity}` : ''} · ${txt(f.status)}`)), icon('right'))))
+        : empty('No confirmed findings yet', 'When an experiment returns a sealed CONFIRMED verdict, the finding lands here live.', null, 'confirmed'));
+    };
+
+    root.replaceChildren(
+      pageHead('Console', 'Your master operator console: paste a logged-in session to add it straight to the vault, run operator commands, and control unattended Autopilot runs. Everything here is operator authority and sealed in the audit chain.'),
+      h('div', { class: 'grid rail' },
+        h('div', { class: 'col-stack' },
+          panelX('Add a session from a paste', 'Paste a Cookie header, a curl command, a raw request or a token blob. Auth cookies are kept, tracking cookies dropped, JWTs decoded.', liveChip(),
+            h('div', { class: 'form' },
+              h('div', { class: 'form cols' }, field('Session name', name), field('Role', role), field('Tenant', tenant)),
+              field('Paste the session', blob), analysis, h('div', { class: 'row' }, addBtn, h('span', { class: 'small muted' }, 'Only the ticked cookies and the token are stored. Values never reach the agents.')))),
+          panel('Saved sessions', null, sessWrap),
+          panelX('Operator command', 'A direct line to the engagement. Type help for the verbs.', null,
+            h('div', { class: 'cmd' }, h('div', { class: 'row', style: { marginBottom: '8px' } }, h('span', { class: 'tone sm slate' }, icon('console')), h('div', { class: 'grow' }, cmdIn)), cmdLog))),
+        h('div', { class: 'col-stack' },
+          panel('Autopilot', 'Unattended mode for long test runs.', apBox),
+          panelX('Confirmed findings', 'Updates live as Autopilot proves them.', liveChip(), confirmedBox))),
+    );
+    cmdLine('out', h('span', { class: 'muted' }, "Type 'help' for commands. The paste box above is the quickest way to add a session."));
+    await renderSessions();
+    await renderConfirmed();
+    const onEv = (ev) => {
+      if (['finding.confirmed', 'finding.signoff'].includes(ev.kind)) renderConfirmed();
+      if (['autopilot.on', 'autopilot.off', 'campaign.mission', 'autopilot.approved'].includes(ev.kind)) api('/api/autopilot').then(renderAp);
+      if (ev.kind === 'autopilot.approved') cmdLine('out', h('span', { class: 'muted' }, `auto-approved: ${short(ev.summary, 100)}`));
+    };
+    listeners.add(onEv);
+    return () => listeners.delete(onEv);
+  };
 
   // ---------------------------------------------------------------- approvals
   PAGES.approvals = async (root) => {
@@ -1912,6 +2120,8 @@
     ['report', 'slate', 'Open the engagement report', 'Audit', () => window.open('/api/report/engagement?format=html', '_blank', 'noopener')],
     ['doctor', 'slate', 'Check this machine', 'Audit', () => { G.next.tab = 'doctor'; go('audit', true); }],
     ['power', 'red', 'Engage or release the kill switch', 'Cage', () => (G.ov && G.ov.killed ? releaseKill() : engageKill())],
+    ['autopilot', 'amber', 'Engage or turn off Autopilot', 'Console', () => (G.ov && G.ov.autopilot ? disengageAutopilot() : engageAutopilot())],
+    ['key', 'violet', 'Add a session from a paste', 'Console', () => go('console')],
     ['moon', 'slate', 'Switch to the dark display', 'Display', () => setTheme('dark')],
     ['sun', 'slate', 'Switch to the light display', 'Display', () => setTheme('light')],
   ];
@@ -2068,6 +2278,7 @@
     $('#bell').addEventListener('click', (e) => { e.stopPropagation(); togglePop($('#bell'), $('#notif'), renderNotif); });
     $('#avatar').addEventListener('click', (e) => { e.stopPropagation(); togglePop($('#avatar'), $('#menu'), renderMenu); });
     $('#kill').addEventListener('click', () => (G.ov && G.ov.killed ? releaseKill() : engageKill()));
+    $('#autopilot').addEventListener('click', () => (G.ov && G.ov.autopilot ? disengageAutopilot() : engageAutopilot()));
     $('#scrim').addEventListener('click', closeDrawer);
     document.addEventListener('click', (e) => { if (!e.target.closest('.pop-wrap')) closePops(); });
     document.addEventListener('keydown', (e) => {

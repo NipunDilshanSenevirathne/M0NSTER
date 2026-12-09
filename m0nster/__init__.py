@@ -8,9 +8,9 @@ thing that decides whether a finding is real: scope, evidence and verdicts are
 decided by code it does not get a vote in.
 """
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 __author__ = "Nipun Dilshan Senevirathne"
-__codename__ = "Cage"
+__codename__ = "Autopilot"
 
 BANNER = r"""
  __  __  ___  _   _ ____ _____ _____ ____

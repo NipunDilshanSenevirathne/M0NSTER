@@ -2,6 +2,29 @@
 
 All notable changes to M0NSTER are recorded here. Versions follow semantic versioning.
 
+## 2.0.0 (2026-12-10) — "Autopilot"
+
+Unattended operation and a master operator console, for long multi-day test runs on systems you own.
+
+### Autopilot (unattended mode)
+- A top-bar Autopilot switch and an engaged banner. While on, the daemon auto-resolves the agents' approval requests so a long run never stalls waiting for a human.
+- The security model is unchanged: the daemon (operator-side, holder of the audit key) is what seals each auto-approval, so a caged agent still cannot forge one. A self-engaged autopilot flag without a matching audit seal is ignored, exactly like an unsealed approval.
+- **The scope lock, the guard's hard denials and the kill switch are never bypassed.** Out-of-scope hosts, cloud metadata, reverse shells and cage tampering are still refused, with autopilot on or off.
+- Policy knobs: auto-approve up to a chosen risk ceiling, a grace period so a watching operator can still veto, optional notification on every auto-approval, an optional auto-disengage timer, and "kill switch also turns Autopilot off" (on by default).
+- New autonomy level L5 (unattended) alongside L1–L4.
+
+### Unattended campaign runner
+- With autopilot + campaign on, the daemon drives a recon → hunt (ranked surface) → validate pipeline on its own, one mission at a time with a gap between them, and streams confirmed findings to the Console. The planner is a pure, unit-tested function; it only ever starts missions the operator could start by hand, and every mission is still gated by the cage.
+
+### Operator console ("master chat")
+- A new Console page. Paste anything a logged-in test account produces — a Cookie header, a copied `curl` command, a raw HTTP request, or JSON with a token — and it splits out the auth cookies and bearer, decodes JWTs (subject and expiry), keeps the auth cookies and drops tracking/consent cookies, then saves the session to the vault with one click. Cookies merge into an existing session of the same name.
+- A live confirmed-findings strip and a direct operator command line (`autopilot on|off [hours]`, `campaign on|off`, `scope check`, `kill`/`release`, `hint`, `sessions`, `status`). It is operator authority, not a shell: it maps to the same actions the dashboard buttons use.
+- A Chrome "Session Copier" companion extension ships alongside, for grabbing a session straight from the browser.
+
+### Other
+- Removed the `SubagentStart` hook registration (not a recognised Claude Code hook event on current CLIs).
+- 79 tests (up from 57), including the autopilot seal/forgery model, the campaign planner, and the console analyzer and ingest, on Python 3.10–3.13.
+
 ## 1.0.0 (2026-11-30)
 
 First release.
